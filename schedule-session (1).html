@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PsychAI — Schedule Session</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{--bg-base:#080c12;--bg-surface:#0d1420;--bg-elevated:#111827;--bg-card:#141d2b;--bg-hover:#1a2438;--border:rgba(255,255,255,0.06);--border-bright:rgba(255,255,255,0.12);--teal:#0dd9c8;--teal-dim:rgba(13,217,200,0.12);--teal-glow:0 0 32px rgba(13,217,200,0.25);--coral:#ff6b8a;--coral-dim:rgba(255,107,138,0.12);--amber:#ffb347;--amber-dim:rgba(255,179,71,0.12);--green:#22d3a0;--green-dim:rgba(34,211,160,0.12);--violet:#a78bfa;--violet-dim:rgba(167,139,250,0.12);--red:#ef4444;--red-dim:rgba(239,68,68,0.12);--text-1:#f0f4f8;--text-2:#8b9ab0;--text-3:#4e5f74;--radius-sm:10px;--radius-md:16px;--radius-lg:24px}
+    .light-mode{--bg-base:#f8f9fb;--bg-surface:#fff;--bg-elevated:#f1f3f4;--bg-card:#fff;--bg-hover:#e8eef3;--border:rgba(0,0,0,0.08);--border-bright:rgba(0,0,0,0.15);--teal:#0ea5a5;--teal-dim:rgba(14,165,165,0.12);--teal-glow:0 0 32px rgba(14,165,165,0.25);--text-1:#1a2332;--text-2:#5f6c7b;--text-3:#8b9ab0}
+    html{scroll-behavior:smooth}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg-base);color:var(--text-1);line-height:1.6;overflow-x:hidden;min-height:100vh}
+    body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:0.4}
+    .bg-orbs{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+    .orb{position:absolute;border-radius:50%;filter:blur(100px);animation:orbFloat 20s ease-in-out infinite}
+    .orb-1{width:500px;height:500px;background:rgba(13,217,200,0.05);top:-150px;left:-100px}
+    .orb-2{width:400px;height:400px;background:rgba(255,107,138,0.04);bottom:-100px;right:-100px;animation-delay:-8s}
+    @keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(20px,-20px) scale(1.04)}}
+    @keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 6px var(--green)}50%{opacity:0.3;box-shadow:none}}
+    @keyframes scaleIn{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:scale(1)}}
+    .shell{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:28px 24px 60px}
+    .site-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:40px;animation:fadeDown 0.7s ease both}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+    .brand-mark{width:40px;height:40px;background:linear-gradient(135deg,var(--teal),#0a8f84);border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:var(--teal-glow)}
+    .brand-name{font-family:'Orbitron',sans-serif;font-size:1.3rem;font-weight:800;background:linear-gradient(135deg,#fff,var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .header-right{display:flex;align-items:center;gap:12px}
+    .back-btn{display:flex;align-items:center;gap:8px;padding:9px 18px;background:var(--bg-card);border:1px solid var(--border-bright);border-radius:100px;font-size:0.85rem;font-weight:600;color:var(--text-2);text-decoration:none;transition:all 0.2s ease}
+    .back-btn:hover{color:var(--teal);border-color:var(--teal)}
+    .theme-toggle{width:36px;height:36px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);transition:all 0.2s ease}
+    .live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+    .page-header{margin-bottom:36px;animation:fadeUp 0.6s ease 0.1s both}
+    .page-title{font-family:'Orbitron',sans-serif;font-size:1.9rem;font-weight:800;background:linear-gradient(135deg,#fff,var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .page-sub{font-size:0.9rem;color:var(--text-2);margin-top:4px}
+    .layout{display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start}
+    .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;backdrop-filter:blur(20px)}
+    .section-title{font-family:'Orbitron',sans-serif;font-size:0.8rem;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+    .section-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+    /* Calendar */
+    .calendar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+    .cal-month{font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700}
+    .cal-nav{width:32px;height:32px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);transition:all 0.2s}
+    .cal-nav:hover{border-color:var(--teal);color:var(--teal)}
+    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+    .cal-day-label{text-align:center;font-size:0.7rem;font-weight:700;color:var(--text-3);padding:4px 0;text-transform:uppercase}
+    .cal-day{height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:500;cursor:pointer;transition:all 0.2s;color:var(--text-2);position:relative}
+    .cal-day:hover{background:var(--bg-hover);color:var(--text-1)}
+    .cal-day.has-slot{color:var(--text-1)}
+    .cal-day.has-slot::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:4px;height:4px;background:var(--teal);border-radius:50%}
+    .cal-day.selected{background:var(--teal);color:#080c12;font-weight:700;box-shadow:0 0 16px rgba(13,217,200,0.4)}
+    .cal-day.today{border:1px solid rgba(13,217,200,0.4)}
+    .cal-day.past{color:var(--text-3);cursor:not-allowed;pointer-events:none}
+    .cal-day.empty{cursor:default;pointer-events:none}
+    /* Time slots */
+    .time-slots{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px}
+    .time-slot{padding:10px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);text-align:center;font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+    .time-slot:hover{border-color:var(--teal);color:var(--teal)}
+    .time-slot.selected{background:var(--teal-dim);border-color:var(--teal);color:var(--teal)}
+    .time-slot.unavailable{color:var(--text-3);cursor:not-allowed;opacity:0.5;text-decoration:line-through}
+    /* Therapist cards */
+    .therapist-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .therapist-card{background:var(--bg-elevated);border:2px solid var(--border);border-radius:var(--radius-md);padding:16px;cursor:pointer;transition:all 0.25s}
+    .therapist-card:hover{border-color:var(--border-bright);transform:translateY(-2px)}
+    .therapist-card.selected{border-color:var(--teal);background:var(--teal-dim)}
+    .th-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#fff;margin-bottom:10px}
+    .th-name{font-weight:700;font-size:0.9rem;margin-bottom:3px}
+    .th-specialty{font-size:0.75rem;color:var(--text-2);margin-bottom:8px}
+    .th-rating{display:flex;align-items:center;gap:4px;font-size:0.75rem;color:var(--amber)}
+    .th-badge{display:inline-block;padding:3px 8px;border-radius:100px;font-size:0.68rem;font-weight:700;margin-top:6px}
+    /* Session type */
+    .session-types{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .session-type{background:var(--bg-elevated);border:2px solid var(--border);border-radius:var(--radius-md);padding:16px;text-align:center;cursor:pointer;transition:all 0.2s}
+    .session-type:hover{border-color:var(--border-bright)}
+    .session-type.selected{border-color:var(--teal);background:var(--teal-dim)}
+    .st-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+    .st-label{font-size:0.82rem;font-weight:700}
+    .st-desc{font-size:0.72rem;color:var(--text-2);margin-top:3px}
+    /* Right panel */
+    .right-panel{display:flex;flex-direction:column;gap:16px}
+    .summary-card{background:linear-gradient(135deg,rgba(13,217,200,0.08),rgba(34,211,160,0.05));border:1px solid rgba(13,217,200,0.2);border-radius:var(--radius-lg);padding:24px}
+    .summary-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+    .summary-row:last-child{border-bottom:none}
+    .summary-icon{width:36px;height:36px;border-radius:10px;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .summary-label{font-size:0.75rem;color:var(--text-2);margin-bottom:2px}
+    .summary-val{font-size:0.88rem;font-weight:700}
+    .confirm-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--teal),#0a8f84);border:none;border-radius:var(--radius-md);font-family:'Orbitron',sans-serif;font-size:0.88rem;font-weight:700;color:#080c12;cursor:pointer;transition:all 0.3s;letter-spacing:0.05em;box-shadow:var(--teal-glow)}
+    .confirm-btn:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(13,217,200,0.4)}
+    .confirm-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+    .label{font-size:0.82rem;font-weight:600;color:var(--text-1);margin-bottom:10px}
+    .form-note{width:100%;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;font-family:'DM Sans',sans-serif;font-size:0.88rem;color:var(--text-1);resize:vertical;min-height:80px;outline:none;transition:border-color 0.2s}
+    .form-note:focus{border-color:var(--teal)}
+    .form-note::placeholder{color:var(--text-3)}
+    .step-indicator{display:flex;align-items:center;gap:8px;margin-bottom:32px;animation:fadeUp 0.6s ease 0.12s both}
+    .step{display:flex;align-items:center;gap:6px}
+    .step-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;font-family:'Orbitron',sans-serif;transition:all 0.3s}
+    .step-num.done{background:var(--teal);color:#080c12}
+    .step-num.active{background:var(--bg-card);border:2px solid var(--teal);color:var(--teal)}
+    .step-num.pending{background:var(--bg-elevated);color:var(--text-3);border:1px solid var(--border)}
+    .step-label{font-size:0.75rem;font-weight:600;color:var(--text-2)}
+    .step-line{flex:1;height:1px;background:var(--border)}
+    .step-line.done{background:var(--teal)}
+    .toast{position:fixed;bottom:28px;right:28px;background:linear-gradient(135deg,#1a2d1a,#0f1f0f);border:1px solid rgba(34,211,160,0.4);border-radius:var(--radius-md);padding:16px 20px;display:flex;align-items:center;gap:12px;font-size:0.9rem;font-weight:600;color:var(--green);z-index:1000;transform:translateY(100px);opacity:0;transition:all 0.4s cubic-bezier(0.4,0,0.2,1)}
+    .toast.show{transform:translateY(0);opacity:1}
+  </style>
+</head>
+<body>
+<div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+<div class="shell">
+  <header class="site-header">
+    <a href="main.html" class="brand">
+      <div class="brand-mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3C7.03 3 3 7.03 3 12s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 2c1.85 0 3.55.6 4.93 1.6L5.6 16.93A6.96 6.96 0 015 14c0-3.87 3.13-7 7-7zm0 14c-1.85 0-3.55-.6-4.93-1.6L18.4 7.07A6.96 6.96 0 0119 10c0 3.87-3.13 7-7 7z" fill="#0dd9c8"/></svg></div>
+      <span class="brand-name">PsychAI</span>
+    </a>
+    <div class="header-right">
+      <div style="display:flex;align-items:center;gap:8px;background:var(--bg-card);border:1px solid var(--border-bright);padding:8px 16px;border-radius:100px;font-size:0.8rem;color:var(--text-2);font-weight:500;"><div class="live-dot"></div> Live Availability</div>
+      <a href="main.html" class="back-btn"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</a>
+      <div class="theme-toggle" onclick="document.body.classList.toggle('light-mode')"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.9 11.9l1.05 1.06M12.95 3.05l-1.06 1.06M4.1 11.9l-1.05 1.06" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+    </div>
+  </header>
+
+  <div class="page-header">
+    <div class="page-title">Schedule Session</div>
+    <div class="page-sub">Book your next therapy appointment</div>
+  </div>
+
+  <!-- Step indicator -->
+  <div class="step-indicator">
+    <div class="step"><div class="step-num done" id="s1">1</div><span class="step-label">Therapist</span></div>
+    <div class="step-line done" id="l1"></div>
+    <div class="step"><div class="step-num active" id="s2">2</div><span class="step-label">Date & Time</span></div>
+    <div class="step-line" id="l2"></div>
+    <div class="step"><div class="step-num pending" id="s3">3</div><span class="step-label">Session Type</span></div>
+    <div class="step-line" id="l3"></div>
+    <div class="step"><div class="step-num pending" id="s4">4</div><span class="step-label">Confirm</span></div>
+  </div>
+
+  <div class="layout">
+    <div style="display:flex;flex-direction:column;gap:20px">
+
+      <!-- Therapist Selection -->
+      <div class="card" style="animation:fadeUp 0.6s ease 0.15s both">
+        <div class="section-title"><div class="section-dot" style="background:var(--coral)"></div>Select Therapist</div>
+        <div class="therapist-grid">
+          <div class="therapist-card selected" onclick="selectTherapist(this,'Dr. Kashish Tomar','KT','#ff6b8a')">
+            <div class="th-avatar" style="background:linear-gradient(135deg,#ff6b8a,#c0394f)">KT</div>
+            <div class="th-name">Dr. Kashish Tomar</div>
+            <div class="th-specialty">CBT · Anxiety · Trauma</div>
+            <div class="th-rating">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              4.9
+            </div>
+            <span class="th-badge" style="background:var(--teal-dim);color:var(--teal)">Your Therapist</span>
+          </div>
+          <div class="therapist-card" onclick="selectTherapist(this,'Dr. Arjun Patel','AP','#a78bfa')">
+            <div class="th-avatar" style="background:linear-gradient(135deg,#a78bfa,#7c3aed)">AP</div>
+            <div class="th-name">Dr. Arjun Patel</div>
+            <div class="th-specialty">Depression · Mindfulness</div>
+            <div class="th-rating">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="rgba(255,179,71,0.2)" stroke="#ffb347" stroke-width="1.2"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              4.7
+            </div>
+            <span class="th-badge" style="background:var(--violet-dim);color:var(--violet)">Available Today</span>
+          </div>
+          <div class="therapist-card" onclick="selectTherapist(this,'Dr. Priya Mehta','PM','#22d3a0')">
+            <div class="th-avatar" style="background:linear-gradient(135deg,#22d3a0,#0a8f7e)">PM</div>
+            <div class="th-name">Dr. Priya Mehta</div>
+            <div class="th-specialty">Grief · Relationships</div>
+            <div class="th-rating">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              4.8
+            </div>
+            <span class="th-badge" style="background:var(--green-dim);color:var(--green)">Next Avail: Thu</span>
+          </div>
+          <div class="therapist-card" onclick="selectTherapist(this,'Dr. Rohan Verma','RV','#ffb347')">
+            <div class="th-avatar" style="background:linear-gradient(135deg,#ffb347,#e8850a)">RV</div>
+            <div class="th-name">Dr. Rohan Verma</div>
+            <div class="th-specialty">OCD · Phobias · PTSD</div>
+            <div class="th-rating">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="#ffb347"><path d="M6 1l1.3 3.5H11L8.2 7l1 3.5L6 8.5l-3.2 2L3.8 7 1 4.5h3.7z"/></svg>
+              5.0
+            </div>
+            <span class="th-badge" style="background:var(--amber-dim);color:var(--amber)">Highly Rated</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calendar -->
+      <div class="card" style="animation:fadeUp 0.6s ease 0.2s both">
+        <div class="section-title"><div class="section-dot" style="background:var(--teal)"></div>Select Date</div>
+        <div class="calendar-header">
+          <button class="cal-nav" onclick="changeMonth(-1)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="cal-month" id="calMonth">February 2026</div>
+          <button class="cal-nav" onclick="changeMonth(1)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <!-- Time Slots -->
+      <div class="card" style="animation:fadeUp 0.6s ease 0.25s both">
+        <div class="section-title"><div class="section-dot" style="background:var(--violet)"></div>Available Time Slots — <span id="selectedDateLabel" style="color:var(--teal)">Select a date above</span></div>
+        <div class="time-slots" id="timeSlots">
+          <div style="color:var(--text-3);font-size:0.85rem;grid-column:span 3;padding:12px 0">Please select a date to see available slots</div>
+        </div>
+      </div>
+
+      <!-- Session Type -->
+      <div class="card" style="animation:fadeUp 0.6s ease 0.3s both">
+        <div class="section-title"><div class="section-dot" style="background:var(--amber)"></div>Session Type</div>
+        <div class="session-types">
+          <div class="session-type selected" onclick="selectType(this,'Video Call')">
+            <div class="st-icon" style="background:var(--teal-dim)">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="1" y="5" width="14" height="12" rx="2" stroke="#0dd9c8" stroke-width="1.5"/><path d="M15 9l6-3v10l-6-3V9z" stroke="#0dd9c8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="st-label">Video Call</div>
+            <div class="st-desc">Secure HD video</div>
+          </div>
+          <div class="session-type" onclick="selectType(this,'Voice Call')">
+            <div class="st-icon" style="background:var(--violet-dim)">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M4 4h4l2 5-2.5 1.5a11 11 0 005 5L14 13l5 2v4a2 2 0 01-2 2A17 17 0 013 6a2 2 0 012-2z" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="st-label">Voice Call</div>
+            <div class="st-desc">Audio only</div>
+          </div>
+          <div class="session-type" onclick="selectType(this,'In-Person')">
+            <div class="st-icon" style="background:var(--green-dim)">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 2C7.69 2 5 4.69 5 8c0 4.5 6 11 6 11s6-6.5 6-11c0-3.31-2.69-6-6-6z" stroke="#22d3a0" stroke-width="1.5"/><circle cx="11" cy="8" r="2" stroke="#22d3a0" stroke-width="1.5"/></svg>
+            </div>
+            <div class="st-label">In-Person</div>
+            <div class="st-desc">Clinic visit</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="card" style="animation:fadeUp 0.6s ease 0.35s both">
+        <div class="section-title"><div class="section-dot" style="background:var(--green)"></div>Pre-Session Notes (Optional)</div>
+        <textarea class="form-note" placeholder="Share what you'd like to focus on in this session — topics, concerns, or anything on your mind..."></textarea>
+      </div>
+    </div>
+
+    <!-- Right Summary Panel -->
+    <div class="right-panel">
+      <div class="summary-card">
+        <div class="section-title" style="margin-bottom:16px;color:var(--teal)"><div class="section-dot" style="background:var(--teal)"></div>Booking Summary</div>
+        <div class="summary-row">
+          <div class="summary-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="5" r="2.5" stroke="var(--coral)" stroke-width="1.3"/><path d="M2 14c0-2.76 2.24-5 5-5s5 2.24 5 5" stroke="var(--coral)" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+          <div><div class="summary-label">Therapist</div><div class="summary-val" id="sumTherapist">Dr. Kashish Tomar</div></div>
+        </div>
+        <div class="summary-row">
+          <div class="summary-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.5" stroke="var(--teal)" stroke-width="1.3"/><path d="M2 6h12M5 2.5V1M11 2.5V1" stroke="var(--teal)" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+          <div><div class="summary-label">Date</div><div class="summary-val" id="sumDate">Not selected</div></div>
+        </div>
+        <div class="summary-row">
+          <div class="summary-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--violet)" stroke-width="1.3"/><path d="M8 5v3.5L10 10" stroke="var(--violet)" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+          <div><div class="summary-label">Time</div><div class="summary-val" id="sumTime">Not selected</div></div>
+        </div>
+        <div class="summary-row">
+          <div class="summary-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="4" width="11" height="9" rx="1.5" stroke="var(--amber)" stroke-width="1.3"/><path d="M12 7l4-2v6l-4-2V7z" stroke="var(--amber)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="summary-label">Format</div><div class="summary-val" id="sumType">Video Call</div></div>
+        </div>
+        <div class="summary-row">
+          <div class="summary-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--green)" stroke-width="1.3"/><path d="M5.5 8l2 2 3.5-3.5" stroke="var(--green)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="summary-label">Duration</div><div class="summary-val">50 minutes</div></div>
+        </div>
+      </div>
+
+      <button class="confirm-btn" id="confirmBtn" onclick="confirmBooking()">CONFIRM BOOKING</button>
+
+      <div class="card">
+        <div class="section-title" style="margin-bottom:14px"><div class="section-dot" style="background:var(--amber)"></div>Upcoming Sessions</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg-elevated);border-radius:var(--radius-sm)">
+            <div style="width:36px;height:36px;background:var(--teal-dim);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0"><div style="font-family:'Orbitron',sans-serif;font-size:0.85rem;font-weight:800;color:var(--teal);line-height:1">26</div><div style="font-size:0.55rem;color:var(--text-3);text-transform:uppercase">Feb</div></div>
+            <div><div style="font-size:0.82rem;font-weight:600">Dr. Kashish Tomar</div><div style="font-size:0.72rem;color:var(--text-2)">10:00 AM · Video Call · 50 min</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg-elevated);border-radius:var(--radius-sm)">
+            <div style="width:36px;height:36px;background:var(--violet-dim);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0"><div style="font-family:'Orbitron',sans-serif;font-size:0.85rem;font-weight:800;color:var(--violet);line-height:1">12</div><div style="font-size:0.55rem;color:var(--text-3);text-transform:uppercase">Mar</div></div>
+            <div><div style="font-size:0.82rem;font-weight:600">Dr. Kashish Tomar</div><div style="font-size:0.72rem;color:var(--text-2)">10:00 AM · Video Call · 50 min</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="#22d3a0" stroke-width="1.5"/><path d="M5.5 9l2.5 2.5 4.5-4.5" stroke="#22d3a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  Session booked successfully!
+</div>
+
+<script>
+  let selDate = null, selTime = null, selType = 'Video Call', selTherapist = 'Dr. Kashish Tomar';
+  let currentMonth = 1, currentYear = 2026;
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const slots = { available: ['9:00 AM','10:00 AM','11:30 AM','2:00 PM','3:30 PM','4:00 PM'], unavailable: ['9:30 AM','1:00 PM'] };
+
+  function selectTherapist(el, name) {
+    document.querySelectorAll('.therapist-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selTherapist = name;
+    document.getElementById('sumTherapist').textContent = name;
+  }
+
+  function changeMonth(dir) {
+    currentMonth += dir;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    document.getElementById('calMonth').textContent = months[currentMonth] + ' ' + currentYear;
+    const grid = document.getElementById('calGrid');
+    const days = ['M','T','W','T','F','S','S'];
+    let html = days.map(d => `<div class="cal-day-label">${d}</div>`).join('');
+    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const offset = (firstDay + 6) % 7;
+    const today = new Date();
+    for (let i = 0; i < offset; i++) html += '<div class="cal-day empty"></div>';
+    for (let d = 1; d <= daysInMonth; d++) {
+      const date = new Date(currentYear, currentMonth, d);
+      const isPast = date < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const isToday = date.toDateString() === today.toDateString();
+      const hasSlot = !isPast && d % 3 !== 0;
+      const isSelected = selDate === `${months[currentMonth]} ${d}, ${currentYear}`;
+      let cls = 'cal-day';
+      if (isPast) cls += ' past';
+      if (isToday) cls += ' today';
+      if (hasSlot && !isPast) cls += ' has-slot';
+      if (isSelected) cls += ' selected';
+      html += `<div class="${cls}" onclick="selectDate(${d},'${months[currentMonth]} ${d}, ${currentYear}')">${d}</div>`;
+    }
+    grid.innerHTML = html;
+  }
+
+  function selectDate(d, label) {
+    selDate = label;
+    document.getElementById('selectedDateLabel').textContent = label;
+    document.getElementById('sumDate').textContent = label;
+    renderCalendar();
+    const slotsEl = document.getElementById('timeSlots');
+    let html = slots.available.map(t => `<div class="time-slot" onclick="selectTime(this,'${t}')">${t}</div>`).join('');
+    html += slots.unavailable.map(t => `<div class="time-slot unavailable">${t}</div>`).join('');
+    slotsEl.innerHTML = html;
+  }
+
+  function selectTime(el, t) {
+    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    selTime = t;
+    document.getElementById('sumTime').textContent = t;
+  }
+
+  function selectType(el, type) {
+    document.querySelectorAll('.session-type').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    selType = type;
+    document.getElementById('sumType').textContent = type;
+  }
+
+  function confirmBooking() {
+    if (!selDate || !selTime) { alert('Please select a date and time.'); return; }
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+
+  renderCalendar();
+</script>
+</body>
+</html>

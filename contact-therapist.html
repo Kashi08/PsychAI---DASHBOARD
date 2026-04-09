@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Therapist — PsychAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg-base:#080c12;--bg-surface:#0d1420;--bg-elevated:#111827;--bg-card:#141d2b;--bg-hover:#1a2438;--border:rgba(255,255,255,0.06);--border-bright:rgba(255,255,255,0.12);--teal:#0dd9c8;--teal-dim:rgba(13,217,200,0.12);--teal-glow:0 0 32px rgba(13,217,200,0.25);--coral:#ff6b8a;--coral-dim:rgba(255,107,138,0.12);--amber:#ffb347;--amber-dim:rgba(255,179,71,0.12);--green:#22d3a0;--green-dim:rgba(34,211,160,0.12);--sky:#38bdf8;--sky-dim:rgba(56,189,248,0.12);--violet:#a78bfa;--violet-dim:rgba(167,139,250,0.12);--red:#ef4444;--red-dim:rgba(239,68,68,0.12);--text-1:#f0f4f8;--text-2:#8b9ab0;--text-3:#4e5f74;--radius-sm:10px;--radius-md:16px;--radius-lg:24px}
+body{font-family:'DM Sans',sans-serif;background:var(--bg-base);color:var(--text-1);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:0.4}
+.bg-orbs{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}.orb{position:absolute;border-radius:50%;filter:blur(100px);animation:orbFloat 20s ease-in-out infinite}.orb-1{width:600px;height:600px;background:rgba(56,189,248,0.05);top:-200px;left:-200px}.orb-2{width:400px;height:400px;background:rgba(13,217,200,0.04);bottom:-100px;right:-100px;animation-delay:-10s}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(25px,-20px) scale(1.04)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 6px var(--green)}50%{opacity:0.3;box-shadow:none}}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);background:var(--text-3)}30%{transform:translateY(-5px);background:var(--sky)}}
+.shell{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:32px 24px 60px}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:36px;animation:fadeDown 0.6s ease both}
+.back-btn{display:flex;align-items:center;gap:8px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 16px;font-size:0.82rem;font-weight:600;color:var(--text-2);cursor:pointer;text-decoration:none;transition:all 0.2s}.back-btn:hover{border-color:var(--border-bright);color:var(--text-1)}
+.page-title{font-family:'Orbitron',sans-serif;font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,#fff 0%,var(--sky) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.live-badge{display:flex;align-items:center;gap:7px;background:var(--bg-card);border:1px solid var(--border-bright);padding:7px 14px;border-radius:100px;font-size:0.78rem;color:var(--text-2)}
+.live-dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+.layout{display:grid;grid-template-columns:290px 1fr 300px;gap:20px;min-height:700px}
+.sidebar-col{display:flex;flex-direction:column;gap:16px;animation:fadeUp 0.6s ease 0.1s both}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px}
+.therapist-profile{background:linear-gradient(135deg,#0d1e2e,#0a1a28);border:1px solid rgba(56,189,248,0.15);border-radius:var(--radius-md);padding:24px;text-align:center;position:relative;overflow:hidden}
+.therapist-profile::before{content:'';position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:200px;height:200px;background:radial-gradient(circle,rgba(56,189,248,0.1) 0%,transparent 70%);border-radius:50%;pointer-events:none}
+.t-av-wrap{position:relative;display:inline-block;margin-bottom:14px}
+.t-av{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--sky),#0a7abf);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-weight:800;font-size:1.3rem;color:#fff;margin:0 auto;box-shadow:0 0 24px rgba(56,189,248,0.3)}
+.online-ring{position:absolute;bottom:3px;right:3px;width:14px;height:14px;background:var(--green);border-radius:50%;border:2px solid var(--bg-card);animation:pulse 2s infinite}
+.t-name{font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:800;margin-bottom:3px}
+.t-spec{font-size:0.76rem;color:var(--sky);margin-bottom:10px}
+.stars{display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:12px}
+.star-svg{width:13px;height:13px;fill:var(--amber)}
+.t-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.t-stat{background:var(--bg-elevated);border-radius:10px;padding:9px;text-align:center}
+.t-stat-val{font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:800;color:var(--teal)}
+.t-stat-lbl{font-size:0.66rem;color:var(--text-3);margin-top:1px}
+.sec-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-3);margin-bottom:12px}
+.slot-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;cursor:pointer;transition:all 0.2s}
+.slot-item:hover:not(.booked){border-color:var(--sky);background:var(--sky-dim)}
+.slot-item.booked{opacity:0.45;cursor:not-allowed}
+.sdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sdot.open{background:var(--green)}.sdot.booked{background:var(--text-3)}
+.slot-time{font-size:0.82rem;font-weight:600;flex:1}
+.slot-type{font-size:0.7rem;color:var(--text-2)}
+.sbadge{font-size:0.69rem;font-weight:700;padding:2px 8px;border-radius:100px}
+.sbadge.open{background:var(--green-dim);color:var(--green);border:1px solid rgba(34,211,160,0.2)}
+.sbadge.booked{background:var(--bg-hover);color:var(--text-3);border:1px solid var(--border)}
+.method-btn{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;cursor:pointer;transition:all 0.2s;font-size:0.83rem;font-weight:600;color:var(--text-2)}
+.method-btn:hover{border-color:var(--border-bright);color:var(--text-1);transform:translateX(3px)}
+.m-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chat-wrap{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);display:flex;flex-direction:column;overflow:hidden;animation:fadeUp 0.6s ease 0.15s both}
+.chat-header{padding:18px 22px;border-bottom:1px solid var(--border);background:linear-gradient(to bottom,var(--bg-elevated),transparent);display:flex;align-items:center;justify-content:space-between}
+.ch-left{display:flex;align-items:center;gap:12px}
+.ch-av{width:40px;height:40px;background:linear-gradient(135deg,var(--sky),#0a7abf);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(56,189,248,0.3);font-family:'Orbitron',sans-serif;font-size:0.8rem;font-weight:800;color:#fff}
+.ch-name{font-family:'Orbitron',sans-serif;font-size:0.95rem;font-weight:700}
+.ch-status{font-size:0.74rem;color:var(--text-2);display:flex;align-items:center;gap:6px;margin-top:2px}
+.hdr-acts{display:flex;gap:7px}
+.icon-btn{width:34px;height:34px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;color:var(--text-2)}.icon-btn:hover{border-color:var(--border-bright);color:var(--text-1)}
+.msgs{flex:1;padding:22px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;min-height:380px}.msgs::-webkit-scrollbar{width:3px}.msgs::-webkit-scrollbar-thumb{background:var(--border-bright);border-radius:3px}
+.msg{display:flex;gap:9px;animation:msgIn 0.3s ease}.msg.self{flex-direction:row-reverse}
+.m-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:700;flex-shrink:0}
+.m-body{max-width:72%}
+.bubble{padding:11px 15px;border-radius:15px;font-size:0.87rem;line-height:1.55}
+.msg.them .bubble{background:var(--bg-elevated);border:1px solid var(--border);border-top-left-radius:3px}
+.msg.self .bubble{background:linear-gradient(135deg,var(--sky),#0a7abf);color:#fff;border-top-right-radius:3px}
+.mtime{font-size:0.68rem;color:var(--text-3);margin-top:3px;padding:0 3px}.msg.self .mtime{text-align:right}
+.divider{text-align:center;font-size:0.7rem;color:var(--text-3);padding:6px 0;display:flex;align-items:center;gap:10px}.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.typing-row{display:flex;gap:9px;align-items:flex-start}
+.tbubble{background:var(--bg-elevated);border:1px solid var(--border);border-radius:15px;border-top-left-radius:3px;padding:11px 15px;display:flex;gap:4px;align-items:center}
+.td{width:5px;height:5px;background:var(--text-3);border-radius:50%;animation:typingBounce 1.2s ease-in-out infinite}.td:nth-child(2){animation-delay:0.2s}.td:nth-child(3){animation-delay:0.4s}
+.input-zone{padding:16px 22px;border-top:1px solid var(--border);background:linear-gradient(to top,var(--bg-elevated),transparent)}
+.input-row{display:flex;align-items:center;gap:7px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:100px;padding:4px 4px 4px 16px;transition:border-color 0.2s}.input-row:focus-within{border-color:rgba(56,189,248,0.4);box-shadow:0 0 0 3px rgba(56,189,248,0.06)}
+.chat-input{flex:1;background:transparent;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:0.88rem;color:var(--text-1);padding:9px 0}.chat-input::placeholder{color:var(--text-3)}
+.snd-btn{width:34px;height:34px;background:var(--sky);border:none;border-radius:100px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;color:#fff;flex-shrink:0}.snd-btn:hover{background:#1fa8e8}
+.att-btn{width:30px;height:30px;background:transparent;border:none;border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-3);transition:all 0.2s}.att-btn:hover{color:var(--text-2);background:var(--bg-hover)}
+.right-col{display:flex;flex-direction:column;gap:16px;animation:fadeUp 0.6s ease 0.2s both}
+.panel-label{font-size:0.71rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-3);margin-bottom:12px}
+.si-row{display:flex;align-items:center;gap:10px;padding:9px 11px;background:var(--bg-elevated);border-radius:var(--radius-sm);margin-bottom:7px}
+.si-icon{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.si-lbl{font-size:0.73rem;color:var(--text-2)}.si-val{font-size:0.83rem;font-weight:600}
+.qm-btn{display:flex;align-items:center;gap:9px;padding:10px 13px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all 0.2s;font-size:0.8rem;color:var(--text-2);margin-bottom:7px;font-family:'DM Sans',sans-serif;text-align:left}.qm-btn:hover{border-color:var(--sky);color:var(--sky);background:var(--sky-dim)}
+.crisis-card{background:linear-gradient(135deg,rgba(239,68,68,0.1),rgba(239,68,68,0.05));border:1px solid rgba(239,68,68,0.22);border-radius:var(--radius-md);padding:18px;text-align:center;cursor:pointer;transition:all 0.3s}.crisis-card:hover{box-shadow:0 0 24px rgba(239,68,68,0.18)}
+.crisis-icon-wrap{width:38px;height:38px;background:var(--red-dim);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 9px}
+</style>
+</head>
+<body>
+<div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+<div class="shell">
+  <header class="page-header">
+    <a href="main.html" class="back-btn">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back
+    </a>
+    <div class="page-title">Contact Therapist</div>
+    <div class="live-badge"><div class="live-dot"></div> Secure Encrypted Channel</div>
+  </header>
+
+  <div class="layout">
+    <!-- Left -->
+    <div class="sidebar-col">
+      <div class="card">
+        <div class="therapist-profile">
+          <div class="t-av-wrap">
+            <div class="t-av">KT</div>
+            <div class="online-ring"></div>
+          </div>
+          <div class="t-name">Dr. Kashish Thareja</div>
+          <div class="t-spec">Clinical Psychologist · CBT</div>
+          <div class="stars">
+            <svg class="star-svg" viewBox="0 0 14 14"><path d="M7 1l1.5 3.5H12l-2.8 2 1 3.5L7 8.5l-3.2 1.5 1-3.5L2 5.5h3.5z"/></svg>
+            <svg class="star-svg" viewBox="0 0 14 14"><path d="M7 1l1.5 3.5H12l-2.8 2 1 3.5L7 8.5l-3.2 1.5 1-3.5L2 5.5h3.5z"/></svg>
+            <svg class="star-svg" viewBox="0 0 14 14"><path d="M7 1l1.5 3.5H12l-2.8 2 1 3.5L7 8.5l-3.2 1.5 1-3.5L2 5.5h3.5z"/></svg>
+            <svg class="star-svg" viewBox="0 0 14 14"><path d="M7 1l1.5 3.5H12l-2.8 2 1 3.5L7 8.5l-3.2 1.5 1-3.5L2 5.5h3.5z"/></svg>
+            <svg class="star-svg" viewBox="0 0 14 14" style="fill:var(--border-bright)"><path d="M7 1l1.5 3.5H12l-2.8 2 1 3.5L7 8.5l-3.2 1.5 1-3.5L2 5.5h3.5z"/></svg>
+            <span style="font-size:0.73rem;color:var(--text-2);margin-left:3px">4.8</span>
+          </div>
+          <div class="t-stats">
+            <div class="t-stat"><div class="t-stat-val">8yr</div><div class="t-stat-lbl">Experience</div></div>
+            <div class="t-stat"><div class="t-stat-val">142</div><div class="t-stat-lbl">Patients</div></div>
+            <div class="t-stat"><div class="t-stat-val" style="color:var(--green)">~2h</div><div class="t-stat-lbl">Response</div></div>
+            <div class="t-stat"><div class="t-stat-val" style="color:var(--amber)">24h</div><div class="t-stat-lbl">Avail.</div></div>
+          </div>
+        </div>
+        <div style="margin-top:16px">
+          <div class="sec-label">Available Slots</div>
+          <div class="slot-item">
+            <div class="sdot open"></div>
+            <div><div class="slot-time">Today · 4:00 PM</div><div class="slot-type">Video Session</div></div>
+            <div class="sbadge open">Open</div>
+          </div>
+          <div class="slot-item">
+            <div class="sdot open"></div>
+            <div><div class="slot-time">Tomorrow · 10:00 AM</div><div class="slot-type">In-Person</div></div>
+            <div class="sbadge open">Open</div>
+          </div>
+          <div class="slot-item booked">
+            <div class="sdot booked"></div>
+            <div><div class="slot-time">Tomorrow · 2:00 PM</div><div class="slot-type">Video Session</div></div>
+            <div class="sbadge booked">Booked</div>
+          </div>
+        </div>
+        <div style="margin-top:16px">
+          <div class="sec-label">Contact Methods</div>
+          <div class="method-btn">
+            <div class="m-icon" style="background:var(--sky-dim)">
+              <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M1 9V4a2 2 0 012-2h9a2 2 0 012 2v5l-3 3H3a2 2 0 01-2-2z" stroke="#38bdf8" stroke-width="1.3"/><path d="M5 6h5M5 8.5h3" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round"/></svg>
+            </div>
+            Secure Message
+          </div>
+          <div class="method-btn">
+            <div class="m-icon" style="background:var(--teal-dim)">
+              <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="4" width="9" height="7" rx="1.5" stroke="#0dd9c8" stroke-width="1.3"/><path d="M10 7l4-2v5l-4-2V7z" stroke="#0dd9c8" stroke-width="1.3" stroke-linejoin="round"/></svg>
+            </div>
+            Video Call
+          </div>
+          <div class="method-btn">
+            <div class="m-icon" style="background:var(--green-dim)">
+              <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3 3a1.8 1.8 0 011.8-1.8H6l1 3-2 1s1 3 4 4l1-2 3 1v1.3A1.8 1.8 0 0112.3 12C6 12 3 7 3 3z" stroke="#22d3a0" stroke-width="1.3" stroke-linejoin="round"/></svg>
+            </div>
+            Phone Call
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Chat -->
+    <div class="chat-wrap">
+      <div class="chat-header">
+        <div class="ch-left">
+          <div class="ch-av">KT</div>
+          <div>
+            <div class="ch-name">Dr. Kashish Thareja</div>
+            <div class="ch-status"><div class="live-dot"></div> Online · Replies within 2h</div>
+          </div>
+        </div>
+        <div class="hdr-acts">
+          <div class="icon-btn"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="4" width="9" height="7" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M10 7l4-2v5l-4-2V7z" stroke="currentColor" stroke-width="1.3"/></svg></div>
+          <div class="icon-btn"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3 3a1.8 1.8 0 011.8-1.8H6l1 3-2 1s1 3 4 4l1-2 3 1v1.3A1.8 1.8 0 0112.3 12C6 12 3 7 3 3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></div>
+          <div class="icon-btn"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="5.5" stroke="currentColor" stroke-width="1.3"/><path d="M7.5 6.5v4M7.5 5h.01" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+        </div>
+      </div>
+      <div class="msgs" id="msgs">
+        <div class="divider">Today, Feb 13</div>
+        <div class="msg them">
+          <div class="m-av" style="background:linear-gradient(135deg,var(--sky),#0a7abf);color:#fff">KT</div>
+          <div class="m-body">
+            <div class="bubble">Good morning Shresth! I reviewed your mood tracker data from last week and wanted to check in about Monday's anxiety episode. How are you feeling today?</div>
+            <div class="mtime">Dr. Kashish · 9:12 AM</div>
+          </div>
+        </div>
+        <div class="msg self">
+          <div class="m-av" style="background:linear-gradient(135deg,var(--coral),#c0394f);color:#fff">SS</div>
+          <div class="m-body">
+            <div class="bubble">Hi Dr. Kashish! I'm doing better. The breathing exercises really helped during that episode. Could we adjust my CBT homework schedule?</div>
+            <div class="mtime">9:28 AM</div>
+          </div>
+        </div>
+        <div class="msg them">
+          <div class="m-av" style="background:linear-gradient(135deg,var(--sky),#0a7abf);color:#fff">KT</div>
+          <div class="m-body">
+            <div class="bubble">That's great progress! Absolutely, we can adjust the homework. How about reducing daily thought records to 3 times a week and adding a weekly review instead?</div>
+            <div class="mtime">Dr. Kashish · 9:35 AM</div>
+          </div>
+        </div>
+        <div class="msg self">
+          <div class="m-av" style="background:linear-gradient(135deg,var(--coral),#c0394f);color:#fff">SS</div>
+          <div class="m-body">
+            <div class="bubble">Yes, that would be perfect! 3 times a week feels much more sustainable for me right now.</div>
+            <div class="mtime">9:41 AM</div>
+          </div>
+        </div>
+        <div class="typing-row">
+          <div class="m-av" style="background:linear-gradient(135deg,var(--sky),#0a7abf);color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:700;flex-shrink:0">KT</div>
+          <div class="tbubble"><div class="td"></div><div class="td"></div><div class="td"></div></div>
+        </div>
+      </div>
+      <div class="input-zone">
+        <div class="input-row">
+          <button class="att-btn"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M12 7L7 12a3.5 3.5 0 01-5-5l5-5a2 2 0 013 3L5.5 10A1 1 0 014 8.5L8.5 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+          <input class="chat-input" id="msgInput" type="text" placeholder="Message Dr. Kashish...">
+          <button class="att-btn"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="5" y="1" width="5" height="8" rx="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M2 7.5s0 5.5 5.5 5.5S13 7.5 13 7.5M7.5 13v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+          <button class="snd-btn" onclick="sendMsg()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M12 2L6 8M12 2L8.5 12 6 8 2 5.5 12 2z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right -->
+    <div class="right-col">
+      <div class="card">
+        <div class="panel-label">Upcoming Session</div>
+        <div class="si-row"><div class="si-icon" style="background:var(--sky-dim)"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="3" width="13" height="10" rx="1.5" stroke="#38bdf8" stroke-width="1.3"/><path d="M1 7h13M5 1v3M10 1v3" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round"/></svg></div><div><div class="si-lbl">Date</div><div class="si-val">Wed, Feb 19</div></div></div>
+        <div class="si-row"><div class="si-icon" style="background:var(--teal-dim)"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="5.5" stroke="#0dd9c8" stroke-width="1.3"/><path d="M7.5 4v3.5l2.5 1.5" stroke="#0dd9c8" stroke-width="1.3" stroke-linecap="round"/></svg></div><div><div class="si-lbl">Time</div><div class="si-val">3:00 PM IST</div></div></div>
+        <div class="si-row"><div class="si-icon" style="background:var(--violet-dim)"><svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="4" width="9" height="7" rx="1.5" stroke="#a78bfa" stroke-width="1.3"/><path d="M10 7l4-2v5l-4-2V7z" stroke="#a78bfa" stroke-width="1.3"/></svg></div><div><div class="si-lbl">Format</div><div class="si-val">Video · 50 min</div></div></div>
+        <button style="width:100%;margin-top:12px;padding:10px;background:var(--sky);border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:0.84rem;font-weight:600;color:#fff;cursor:pointer;transition:all 0.2s" onmouseover="this.style.background='#1fa8e8'" onmouseout="this.style.background='var(--sky)'">Join Video Session</button>
+      </div>
+      <div class="card">
+        <div class="panel-label">Quick Messages</div>
+        <button class="qm-btn" onclick="qi('I need to reschedule our upcoming appointment.')"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="2" width="11" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M1 6h11" stroke="currentColor" stroke-width="1.2"/></svg> Request Reschedule</button>
+        <button class="qm-btn" onclick="qi('I am having a difficult moment and would appreciate some support.')"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M6.5 4v3M6.5 9h.01" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> Request Support</button>
+        <button class="qm-btn" onclick="qi('I have a question about my homework assignment.')"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1.5 8.5V4A1.5 1.5 0 013 2.5h7A1.5 1.5 0 0111.5 4v4.5l-2 2H3A1.5 1.5 0 011.5 9z" stroke="currentColor" stroke-width="1.2"/><path d="M4.5 5.5h4M4.5 7.5h2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> Ask About Homework</button>
+        <button class="qm-btn" onclick="qi('I want to share a progress update with you.')"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 9.5l3-3 2 2 4-5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Share Progress Update</button>
+      </div>
+      <div class="crisis-card">
+        <div class="crisis-icon-wrap"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L2 17h16L10 2zm0 4v5M10 14h.01" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div style="font-weight:700;color:#ff6b6b;font-size:0.88rem;margin-bottom:4px">Crisis Support 24/7</div>
+        <div style="font-size:0.74rem;color:var(--text-2);margin-bottom:10px">If you're in immediate distress, immediate help is available</div>
+        <div style="display:inline-block;padding:8px 18px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);border-radius:100px;font-size:0.8rem;font-weight:700;color:#ff6b6b">1800-599-0019</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const input=document.getElementById('msgInput'), msgs=document.getElementById('msgs');
+  function sendMsg(){const t=input.value.trim();if(!t)return;const d=document.createElement('div');d.className='msg self';d.innerHTML=`<div class="m-av" style="background:linear-gradient(135deg,var(--coral),#c0394f);color:#fff">SS</div><div class="m-body"><div class="bubble">${t}</div><div class="mtime">Just now</div></div>`;msgs.appendChild(d);input.value='';msgs.scrollTop=msgs.scrollHeight}
+  function qi(t){input.value=t;input.focus()}
+  input.addEventListener('keypress',e=>{if(e.key==='Enter')sendMsg()});
+</script>
+</body>
+</html>

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PsychAI — Mood Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg-base: #080c12; --bg-surface: #0d1420; --bg-elevated: #111827;
+      --bg-card: #141d2b; --bg-hover: #1a2438;
+      --border: rgba(255,255,255,0.06); --border-bright: rgba(255,255,255,0.12);
+      --teal: #0dd9c8; --teal-dim: rgba(13,217,200,0.12); --teal-glow: 0 0 32px rgba(13,217,200,0.25);
+      --coral: #ff6b8a; --coral-dim: rgba(255,107,138,0.12);
+      --amber: #ffb347; --amber-dim: rgba(255,179,71,0.12);
+      --green: #22d3a0; --green-dim: rgba(34,211,160,0.12);
+      --violet: #a78bfa; --violet-dim: rgba(167,139,250,0.12);
+      --red: #ef4444; --red-dim: rgba(239,68,68,0.12);
+      --text-1: #f0f4f8; --text-2: #8b9ab0; --text-3: #4e5f74;
+      --radius-sm: 10px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 32px;
+    }
+    .light-mode {
+      --bg-base: #f8f9fb; --bg-surface: #ffffff; --bg-elevated: #f1f3f4;
+      --bg-card: #ffffff; --bg-hover: #e8eef3;
+      --border: rgba(0,0,0,0.08); --border-bright: rgba(0,0,0,0.15);
+      --teal: #0ea5a5; --teal-dim: rgba(14,165,165,0.12); --teal-glow: 0 0 32px rgba(14,165,165,0.25);
+      --text-1: #1a2332; --text-2: #5f6c7b; --text-3: #8b9ab0;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg-base); color: var(--text-1); line-height: 1.6; overflow-x: hidden; min-height: 100vh; }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999; opacity: 0.4;
+    }
+    .bg-orbs { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(100px); animation: orbFloat 20s ease-in-out infinite; }
+    .orb-1 { width: 500px; height: 500px; background: rgba(167,139,250,0.06); top: -150px; right: -150px; animation-delay: 0s; }
+    .orb-2 { width: 400px; height: 400px; background: rgba(13,217,200,0.05); bottom: -100px; left: -100px; animation-delay: -8s; }
+    @keyframes orbFloat { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(20px,-20px) scale(1.05)} }
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes scaleIn { from{opacity:0;transform:scale(0.9)} to{opacity:1;transform:scale(1)} }
+    @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 6px var(--green)} 50%{opacity:0.3;box-shadow:none} }
+
+    .shell { position: relative; z-index: 1; max-width: 1440px; margin: 0 auto; padding: 28px 24px 60px; }
+
+    /* Header */
+    .site-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:40px; animation:fadeDown 0.7s ease both; }
+    .brand { display:flex; align-items:center; gap:12px; text-decoration:none; }
+    .brand-mark { width:40px; height:40px; background:linear-gradient(135deg,var(--teal),#0a8f84); border-radius:10px; display:flex; align-items:center; justify-content:center; box-shadow:var(--teal-glow); }
+    .brand-name { font-family:'Orbitron',sans-serif; font-size:1.3rem; font-weight:800; background:linear-gradient(135deg,#fff,var(--teal)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .header-right { display:flex; align-items:center; gap:12px; }
+    .back-btn { display:flex; align-items:center; gap:8px; padding:9px 18px; background:var(--bg-card); border:1px solid var(--border-bright); border-radius:100px; font-size:0.85rem; font-weight:600; color:var(--text-2); cursor:pointer; transition:all 0.2s ease; text-decoration:none; }
+    .back-btn:hover { color:var(--teal); border-color:var(--teal); }
+    .theme-toggle { width:36px; height:36px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; color:var(--text-2); }
+    .theme-toggle:hover { border-color:var(--border-bright); color:var(--text-1); }
+    .live-dot { width:7px; height:7px; background:var(--green); border-radius:50%; animation:pulse 2s ease-in-out infinite; }
+
+    /* Page title */
+    .page-title-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:32px; animation:fadeUp 0.6s ease 0.1s both; }
+    .page-title { font-family:'Orbitron',sans-serif; font-size:1.9rem; font-weight:800; background:linear-gradient(135deg,#fff,var(--violet)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .page-sub { font-size:0.9rem; color:var(--text-2); margin-top:4px; }
+    .date-chip { background:var(--bg-card); border:1px solid var(--border-bright); padding:8px 18px; border-radius:100px; font-size:0.82rem; color:var(--text-2); font-weight:500; }
+
+    /* Layout */
+    .grid-2col { display:grid; grid-template-columns:1fr 380px; gap:20px; align-items:start; }
+    .grid-3col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+
+    /* Cards */
+    .card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:28px; backdrop-filter:blur(20px); }
+    .card-title { font-family:'Orbitron',sans-serif; font-size:0.85rem; font-weight:700; color:var(--text-2); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:20px; display:flex; align-items:center; gap:10px; }
+    .card-title-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+
+    /* Mood Logger (main) */
+    .mood-logger { animation:fadeUp 0.6s ease 0.15s both; }
+    .mood-question { font-size:1.3rem; font-weight:600; color:var(--text-1); margin-bottom:8px; }
+    .mood-hint { font-size:0.88rem; color:var(--text-2); margin-bottom:28px; }
+
+    .emoji-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:32px; }
+    .emoji-card {
+      background:var(--bg-elevated); border:2px solid var(--border); border-radius:var(--radius-md);
+      padding:18px 12px; text-align:center; cursor:pointer; transition:all 0.25s cubic-bezier(0.4,0,0.2,1);
+      position:relative; overflow:hidden;
+    }
+    .emoji-card:hover { border-color:var(--border-bright); transform:translateY(-3px); background:var(--bg-hover); }
+    .emoji-card.selected { border-color:var(--teal); background:var(--teal-dim); box-shadow:0 0 20px rgba(13,217,200,0.15); }
+    .emoji-card .emj { font-size:2.2rem; display:block; margin-bottom:8px; transition:transform 0.2s ease; }
+    .emoji-card:hover .emj { transform:scale(1.15); }
+    .emoji-card.selected .emj { transform:scale(1.2); }
+    .emoji-label { font-size:0.78rem; font-weight:600; color:var(--text-2); }
+    .emoji-card.selected .emoji-label { color:var(--teal); }
+
+    /* Intensity Slider */
+    .intensity-section { margin-bottom:28px; }
+    .intensity-label { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .intensity-label span:first-child { font-size:0.9rem; font-weight:600; color:var(--text-1); }
+    .intensity-val { font-family:'Orbitron',sans-serif; font-size:1.1rem; font-weight:700; color:var(--teal); }
+    .slider-wrap { position:relative; }
+    input[type=range] {
+      -webkit-appearance:none; appearance:none; width:100%; height:8px;
+      border-radius:100px; background:var(--bg-elevated); cursor:pointer; outline:none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance:none; width:22px; height:22px; border-radius:50%;
+      background:linear-gradient(135deg,var(--teal),#0a8f84); border:3px solid var(--bg-base);
+      box-shadow:0 0 12px rgba(13,217,200,0.4); cursor:pointer; transition:all 0.2s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover { transform:scale(1.2); }
+    .slider-track-fill { position:absolute; top:50%; left:0; height:8px; border-radius:100px; background:linear-gradient(90deg,var(--teal),#22d3a0); transform:translateY(-50%); pointer-events:none; transition:width 0.1s ease; }
+    .slider-labels { display:flex; justify-content:space-between; margin-top:8px; font-size:0.72rem; color:var(--text-3); }
+
+    /* Factors */
+    .factors-section { margin-bottom:28px; }
+    .factors-label { font-size:0.9rem; font-weight:600; color:var(--text-1); margin-bottom:14px; }
+    .factors-grid { display:flex; flex-wrap:wrap; gap:8px; }
+    .factor-pill {
+      padding:7px 14px; background:var(--bg-elevated); border:1px solid var(--border);
+      border-radius:100px; font-size:0.82rem; font-weight:500; cursor:pointer;
+      transition:all 0.2s ease; color:var(--text-2); display:flex; align-items:center; gap:6px;
+    }
+    .factor-pill:hover { border-color:var(--border-bright); color:var(--text-1); }
+    .factor-pill.active { border-color:var(--violet); background:var(--violet-dim); color:var(--violet); }
+
+    /* Notes */
+    .notes-section { margin-bottom:28px; }
+    .notes-label { font-size:0.9rem; font-weight:600; color:var(--text-1); margin-bottom:12px; }
+    .notes-area {
+      width:100%; background:var(--bg-elevated); border:1px solid var(--border);
+      border-radius:var(--radius-md); padding:16px; font-family:'DM Sans',sans-serif;
+      font-size:0.9rem; color:var(--text-1); resize:vertical; min-height:100px;
+      outline:none; transition:border-color 0.2s ease; line-height:1.6;
+    }
+    .notes-area:focus { border-color:var(--teal); }
+    .notes-area::placeholder { color:var(--text-3); }
+
+    /* Log button */
+    .log-btn {
+      width:100%; padding:16px; background:linear-gradient(135deg,var(--teal),#0a8f84);
+      border:none; border-radius:var(--radius-md); font-family:'Orbitron',sans-serif;
+      font-size:0.9rem; font-weight:700; color:#080c12; cursor:pointer;
+      transition:all 0.3s ease; letter-spacing:0.05em; box-shadow:var(--teal-glow);
+    }
+    .log-btn:hover { transform:translateY(-2px); box-shadow:0 0 40px rgba(13,217,200,0.4); }
+    .log-btn:active { transform:translateY(0); }
+
+    /* Right panel */
+    .right-panel { display:flex; flex-direction:column; gap:16px; animation:fadeUp 0.6s ease 0.2s both; }
+
+    /* Streak widget */
+    .streak-card { background:linear-gradient(135deg,rgba(167,139,250,0.15),rgba(13,217,200,0.1)); border:1px solid rgba(167,139,250,0.25); border-radius:var(--radius-lg); padding:24px; text-align:center; }
+    .streak-num { font-family:'Orbitron',sans-serif; font-size:3.5rem; font-weight:900; background:linear-gradient(135deg,var(--violet),var(--teal)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; line-height:1; margin-bottom:6px; }
+    .streak-label { font-size:0.82rem; color:var(--text-2); text-transform:uppercase; letter-spacing:0.08em; font-weight:600; margin-bottom:16px; }
+    .streak-days { display:flex; gap:6px; justify-content:center; }
+    .streak-day { width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:700; }
+    .streak-day.done { background:var(--teal-dim); color:var(--teal); border:1px solid rgba(13,217,200,0.3); }
+    .streak-day.today { background:linear-gradient(135deg,var(--teal),#0a8f84); color:#080c12; box-shadow:0 0 12px rgba(13,217,200,0.4); }
+    .streak-day.miss { background:var(--bg-elevated); color:var(--text-3); border:1px solid var(--border); }
+
+    /* Mini stat row */
+    .mini-stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .mini-stat { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); padding:16px; text-align:center; }
+    .mini-stat-val { font-family:'Orbitron',sans-serif; font-size:1.5rem; font-weight:800; margin-bottom:4px; }
+    .mini-stat-label { font-size:0.75rem; color:var(--text-2); font-weight:500; }
+
+    /* History */
+    .history-card { animation:fadeUp 0.6s ease 0.3s both; }
+    .history-entry { display:flex; align-items:center; gap:14px; padding:14px 0; border-bottom:1px solid var(--border); }
+    .history-entry:last-child { border-bottom:none; padding-bottom:0; }
+    .hist-emoji { font-size:1.8rem; flex-shrink:0; width:44px; text-align:center; }
+    .hist-info { flex:1; min-width:0; }
+    .hist-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+    .hist-mood { font-weight:600; font-size:0.9rem; }
+    .hist-time { font-size:0.75rem; color:var(--text-3); }
+    .hist-factors { display:flex; gap:5px; flex-wrap:wrap; }
+    .hist-factor { padding:2px 8px; background:var(--bg-elevated); border-radius:100px; font-size:0.7rem; color:var(--text-3); }
+    .hist-bar { width:60px; flex-shrink:0; }
+    .hist-bar-bg { height:6px; background:var(--bg-elevated); border-radius:100px; overflow:hidden; }
+    .hist-bar-fill { height:100%; border-radius:100px; transition:width 1s cubic-bezier(0.4,0,0.2,1); }
+
+    /* Weekly chart */
+    .chart-card { animation:fadeUp 0.6s ease 0.25s both; }
+    .weekly-chart { display:flex; align-items:flex-end; gap:10px; height:120px; margin-top:8px; }
+    .wc-bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; }
+    .wc-bar-bg { flex:1; width:100%; background:var(--bg-elevated); border-radius:6px; position:relative; overflow:hidden; display:flex; align-items:flex-end; }
+    .wc-bar-fill { width:100%; border-radius:6px; transition:height 1s cubic-bezier(0.4,0,0.2,1); }
+    .wc-label { font-size:0.7rem; color:var(--text-3); font-weight:500; }
+    .wc-score { font-size:0.72rem; font-weight:700; color:var(--text-2); }
+
+    /* Mood ring / average */
+    .avg-mood-display { display:flex; align-items:center; gap:20px; padding:20px; background:var(--bg-elevated); border-radius:var(--radius-md); margin-bottom:20px; }
+    .avg-ring { position:relative; width:72px; height:72px; flex-shrink:0; }
+    .avg-ring svg { transform:rotate(-90deg); }
+    .avg-ring-txt { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Orbitron',sans-serif; font-size:1rem; font-weight:800; color:var(--teal); }
+    .avg-info-title { font-size:0.8rem; color:var(--text-2); text-transform:uppercase; letter-spacing:0.06em; font-weight:600; margin-bottom:4px; }
+    .avg-info-val { font-size:1.4rem; font-weight:700; color:var(--text-1); margin-bottom:4px; }
+    .avg-info-trend { font-size:0.8rem; color:var(--green); font-weight:600; display:flex; align-items:center; gap:4px; }
+
+    /* Toast */
+    .toast { position:fixed; bottom:28px; right:28px; background:linear-gradient(135deg,#1a2d1a,#0f1f0f); border:1px solid rgba(34,211,160,0.4); border-radius:var(--radius-md); padding:16px 20px; display:flex; align-items:center; gap:12px; font-size:0.9rem; font-weight:600; color:var(--green); box-shadow:0 8px 32px rgba(0,0,0,0.4); z-index:1000; transform:translateY(100px); opacity:0; transition:all 0.4s cubic-bezier(0.4,0,0.2,1); }
+    .toast.show { transform:translateY(0); opacity:1; }
+  </style>
+</head>
+<body>
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+</div>
+
+<div class="shell">
+  <!-- Header -->
+  <header class="site-header">
+    <a href="main.html" class="brand">
+      <div class="brand-mark">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3C7.03 3 3 7.03 3 12s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 2c1.85 0 3.55.6 4.93 1.6L5.6 16.93A6.96 6.96 0 015 14c0-3.87 3.13-7 7-7zm0 14c-1.85 0-3.55-.6-4.93-1.6L18.4 7.07A6.96 6.96 0 0119 10c0 3.87-3.13 7-7 7z" fill="#0dd9c8"/></svg>
+      </div>
+      <span class="brand-name">PsychAI</span>
+    </a>
+    <div class="header-right">
+      <div style="display:flex;align-items:center;gap:8px;background:var(--bg-card);border:1px solid var(--border-bright);padding:8px 16px;border-radius:100px;font-size:0.8rem;color:var(--text-2);font-weight:500;">
+        <div class="live-dot"></div> Live Sync
+      </div>
+      <a href="main.html" class="back-btn">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to Home
+      </a>
+      <div class="theme-toggle" onclick="document.body.classList.toggle('light-mode')">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.9 11.9l1.05 1.06M12.95 3.05l-1.06 1.06M4.1 11.9l-1.05 1.06" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Title -->
+  <div class="page-title-row">
+    <div>
+      <div class="page-title">Mood Tracker</div>
+      <div class="page-sub">How are you feeling right now?</div>
+    </div>
+    <div class="date-chip" id="dateDisplay">Thursday, Feb 12, 2026</div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="grid-2col">
+
+    <!-- Left: Mood Logger -->
+    <div>
+      <div class="card mood-logger" style="margin-bottom:16px">
+        <div class="mood-question">Select your current mood</div>
+        <div class="mood-hint">Tap the emoji that best describes how you're feeling right now</div>
+
+        <div class="emoji-grid">
+          <div class="emoji-card" data-mood="Awful" data-score="10" onclick="selectMood(this)">
+            <span class="emj" style="font-size:0"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="13" r="1.5" fill="currentColor"/><circle cx="20" cy="13" r="1.5" fill="currentColor"/><path d="M11 22c1-2 3-3 5-3s4 1 5 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12 10l-2-2M20 10l2-2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span><div class="emoji-label">Awful</div>
+          </div>
+          <div class="emoji-card" data-mood="Sad" data-score="30" onclick="selectMood(this)">
+            <span class="emj" style="font-size:0"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="14" r="1.5" fill="currentColor"/><circle cx="20" cy="14" r="1.5" fill="currentColor"/><path d="M11 21c1-1.5 2.5-2 5-2s4 0.5 5 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><div class="emoji-label">Sad</div>
+          </div>
+          <div class="emoji-card" data-mood="Neutral" data-score="50" onclick="selectMood(this)">
+            <span class="emj" style="font-size:0"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="14" r="1.5" fill="currentColor"/><circle cx="20" cy="14" r="1.5" fill="currentColor"/><path d="M11 20h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><div class="emoji-label">Neutral</div>
+          </div>
+          <div class="emoji-card" data-mood="Good" data-score="72" onclick="selectMood(this)">
+            <span class="emj" style="font-size:0"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="14" r="1.5" fill="currentColor"/><circle cx="20" cy="14" r="1.5" fill="currentColor"/><path d="M11 19c1 1.5 2.5 2.5 5 2.5s4-1 5-2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><div class="emoji-label">Good</div>
+          </div>
+          <div class="emoji-card selected" data-mood="Great" data-score="90" onclick="selectMood(this)">
+            <span class="emj" style="font-size:0"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="13" r="1.5" fill="currentColor"/><circle cx="20" cy="13" r="1.5" fill="currentColor"/><path d="M10 18c1.5 3 4 4.5 6 4.5s4.5-1.5 6-4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><div class="emoji-label">Great</div>
+          </div>
+          <div class="emoji-card" data-mood="Anxious" data-score="25" onclick="selectMood(this)">
+            <span class="emj" style="font-size:0"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="1.5"/><path d="M12 13.5c0-1 .8-2 2-2s2 1 2 2M18 13.5c0-1 .8-2 2-2s2 1 2 2" stroke="currentColor" stroke-width="1.3"/><path d="M11 22c1-2 2.5-3 5-3s4 1 5 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11 10l1 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span><div class="emoji-label">Anxious</div>
+          </div>
+          <div class="emoji-card" data-mood="Angry" data-score="20" onclick="selectMood(this)">
+            <span class="emj" style="font-size:0"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="1.5"/><path d="M10 12l2 2M22 12l-2 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/><circle cx="20" cy="15" r="1.5" fill="currentColor"/><path d="M12 21c1-1 2-1.5 4-1.5s3 0.5 4 1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><div class="emoji-label">Angry</div>
+          </div>
+          <div class="emoji-card" data-mood="Calm" data-score="78" onclick="selectMood(this)">
+            <span class="emj" style="font-size:0"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="1.5"/><path d="M10 14c1-0.5 2-0.5 4 0M18 14c2-0.5 3-0.5 4 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M11 20c1.5 1.5 2.5 2 5 2s3.5-0.5 5-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><div class="emoji-label">Calm</div>
+          </div>
+          <div class="emoji-card" data-mood="Hopeful" data-score="82" onclick="selectMood(this)">
+            <span class="emj" style="font-size:0"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M16 4l2.5 7.5H26l-6.2 4.5 2.4 7.5L16 19l-6.2 4.5 2.4-7.5L6 11.5h7.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><div class="emoji-label">Hopeful</div>
+          </div>
+          <div class="emoji-card" data-mood="Energized" data-score="88" onclick="selectMood(this)">
+            <span class="emj" style="font-size:0"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M19 4L9 18h7.5L13 28l10-14h-7.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><div class="emoji-label">Energized</div>
+          </div>
+        </div>
+
+        <!-- Intensity -->
+        <div class="intensity-section">
+          <div class="intensity-label">
+            <span>Intensity</span>
+            <span class="intensity-val" id="intensityVal">7</span>
+          </div>
+          <div class="slider-wrap">
+            <div class="slider-track-fill" id="sliderFill" style="width:60%"></div>
+            <input type="range" id="intensitySlider" min="1" max="10" value="7" oninput="updateSlider(this)">
+          </div>
+          <div class="slider-labels"><span>Mild</span><span>Moderate</span><span>Intense</span></div>
+        </div>
+
+        <!-- Factors -->
+        <div class="factors-section">
+          <div class="factors-label">What's influencing your mood?</div>
+          <div class="factors-grid">
+            <div class="factor-pill" onclick="toggleFactor(this)">Sleep</div>
+            <div class="factor-pill active" onclick="toggleFactor(this)">Exercise</div>
+            <div class="factor-pill" onclick="toggleFactor(this)">Social</div>
+            <div class="factor-pill active" onclick="toggleFactor(this)">Diet</div>
+            <div class="factor-pill" onclick="toggleFactor(this)">Work</div>
+            <div class="factor-pill" onclick="toggleFactor(this)">Medication</div>
+            <div class="factor-pill" onclick="toggleFactor(this)">Weather</div>
+            <div class="factor-pill" onclick="toggleFactor(this)">Meditation</div>
+            <div class="factor-pill" onclick="toggleFactor(this)">Screen time</div>
+            <div class="factor-pill" onclick="toggleFactor(this)">Music</div>
+            <div class="factor-pill" onclick="toggleFactor(this)">Learning</div>
+            <div class="factor-pill" onclick="toggleFactor(this)">Nature</div>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="notes-section">
+          <div class="notes-label">Add a note (optional)</div>
+          <textarea class="notes-area" placeholder="How are you feeling? What happened today? Any thoughts you want to capture..." id="moodNote"></textarea>
+        </div>
+
+        <button class="log-btn" onclick="logMood()">LOG TODAY'S MOOD</button>
+      </div>
+
+      <!-- Weekly Chart -->
+      <div class="card chart-card">
+        <div class="card-title"><div class="card-title-dot" style="background:var(--violet)"></div> Weekly Overview</div>
+        <div class="avg-mood-display">
+          <div class="avg-ring">
+            <svg width="72" height="72" viewBox="0 0 72 72">
+              <circle cx="36" cy="36" r="28" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8"/>
+              <circle cx="36" cy="36" r="28" fill="none" stroke="url(#ringGrad)" stroke-width="8" stroke-dasharray="175.9" stroke-dashoffset="44" stroke-linecap="round"/>
+              <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#0dd9c8"/></linearGradient></defs>
+            </svg>
+            <div class="avg-ring-txt">75</div>
+          </div>
+          <div>
+            <div class="avg-info-title">Weekly Average</div>
+            <div class="avg-info-val">Good Mood</div>
+            <div class="avg-info-trend">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 10l4-5 3 3 4-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              +12% vs last week
+            </div>
+          </div>
+        </div>
+        <div class="weekly-chart">
+          <div class="wc-bar-wrap">
+            <div class="wc-score">72</div>
+            <div class="wc-bar-bg"><div class="wc-bar-fill" style="height:72%;background:linear-gradient(0deg,#a78bfa,rgba(167,139,250,0.5))"></div></div>
+            <div class="wc-label">Mon</div>
+          </div>
+          <div class="wc-bar-wrap">
+            <div class="wc-score">58</div>
+            <div class="wc-bar-bg"><div class="wc-bar-fill" style="height:58%;background:linear-gradient(0deg,#ff6b8a,rgba(255,107,138,0.5))"></div></div>
+            <div class="wc-label">Tue</div>
+          </div>
+          <div class="wc-bar-wrap">
+            <div class="wc-score">80</div>
+            <div class="wc-bar-bg"><div class="wc-bar-fill" style="height:80%;background:linear-gradient(0deg,#0dd9c8,rgba(13,217,200,0.5))"></div></div>
+            <div class="wc-label">Wed</div>
+          </div>
+          <div class="wc-bar-wrap">
+            <div class="wc-score">65</div>
+            <div class="wc-bar-bg"><div class="wc-bar-fill" style="height:65%;background:linear-gradient(0deg,#ffb347,rgba(255,179,71,0.5))"></div></div>
+            <div class="wc-label">Thu</div>
+          </div>
+          <div class="wc-bar-wrap">
+            <div class="wc-score">88</div>
+            <div class="wc-bar-bg"><div class="wc-bar-fill" style="height:88%;background:linear-gradient(0deg,#22d3a0,rgba(34,211,160,0.5))"></div></div>
+            <div class="wc-label">Fri</div>
+          </div>
+          <div class="wc-bar-wrap">
+            <div class="wc-score">76</div>
+            <div class="wc-bar-bg"><div class="wc-bar-fill" style="height:76%;background:linear-gradient(0deg,#a78bfa,rgba(167,139,250,0.5))"></div></div>
+            <div class="wc-label">Sat</div>
+          </div>
+          <div class="wc-bar-wrap">
+            <div class="wc-score">—</div>
+            <div class="wc-bar-bg" style="border:2px dashed var(--teal);opacity:0.5"><div class="wc-bar-fill" style="height:0%"></div></div>
+            <div class="wc-label" style="color:var(--teal)">Today</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+      <!-- Streak -->
+      <div class="streak-card">
+        <div class="streak-num">12</div>
+        <div class="streak-label">Day Streak</div>
+        <div class="streak-days">
+          <div class="streak-day done">M</div>
+          <div class="streak-day done">T</div>
+          <div class="streak-day done">W</div>
+          <div class="streak-day done">T</div>
+          <div class="streak-day done">F</div>
+          <div class="streak-day done">S</div>
+          <div class="streak-day today">S</div>
+        </div>
+      </div>
+
+      <!-- Mini Stats -->
+      <div class="mini-stats">
+        <div class="mini-stat">
+          <div class="mini-stat-val" style="color:var(--teal)">48</div>
+          <div class="mini-stat-label">Entries This Month</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val" style="color:var(--violet)">7.2</div>
+          <div class="mini-stat-label">Avg Intensity</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val" style="color:var(--green)">78%</div>
+          <div class="mini-stat-label">Positive Days</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-val" style="color:var(--amber)">3</div>
+          <div class="mini-stat-label">Triggers Found</div>
+        </div>
+      </div>
+
+      <!-- Recent History -->
+      <div class="card history-card">
+        <div class="card-title"><div class="card-title-dot" style="background:var(--coral)"></div> Recent Entries</div>
+
+        <div class="history-entry">
+          <div class="hist-emoji" style="font-size:0;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="11" stroke="#0dd9c8" stroke-width="1.4"/><circle cx="11" cy="12" r="1.3" fill="#0dd9c8"/><circle cx="17" cy="12" r="1.3" fill="#0dd9c8"/><path d="M10 17c1 1.2 2 1.8 4 1.8s3-0.6 4-1.8" stroke="#0dd9c8" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+          <div class="hist-info">
+            <div class="hist-top">
+              <span class="hist-mood">Good (8/10)</span>
+              <span class="hist-time">Yesterday 8:30 PM</span>
+            </div>
+            <div class="hist-factors">
+              <span class="hist-factor">Exercise</span>
+              <span class="hist-factor">Social</span>
+            </div>
+          </div>
+          <div class="hist-bar">
+            <div class="hist-bar-bg"><div class="hist-bar-fill" style="width:80%;background:linear-gradient(90deg,#22d3a0,#0dd9c8)"></div></div>
+          </div>
+        </div>
+
+        <div class="history-entry">
+          <div class="hist-emoji" style="font-size:0;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="11" stroke="#ff6b8a" stroke-width="1.4"/><circle cx="11" cy="12" r="1.3" fill="#ff6b8a"/><circle cx="17" cy="12" r="1.3" fill="#ff6b8a"/><path d="M10 18.5c1-1.2 2-1.8 4-1.8s3 0.6 4 1.8" stroke="#ff6b8a" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+          <div class="hist-info">
+            <div class="hist-top">
+              <span class="hist-mood">Sad (4/10)</span>
+              <span class="hist-time">Feb 11 · 7:15 PM</span>
+            </div>
+            <div class="hist-factors">
+              <span class="hist-factor">Work</span>
+              <span class="hist-factor">Poor sleep</span>
+            </div>
+          </div>
+          <div class="hist-bar">
+            <div class="hist-bar-bg"><div class="hist-bar-fill" style="width:40%;background:linear-gradient(90deg,#ff6b8a,#c0394f)"></div></div>
+          </div>
+        </div>
+
+        <div class="history-entry">
+          <div class="hist-emoji" style="font-size:0;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="11" stroke="#22d3a0" stroke-width="1.4"/><path d="M9 12c0.8-0.4 1.8-0.4 3.5 0M15.5 12c1.7-0.4 2.7-0.4 3.5 0" stroke="#22d3a0" stroke-width="1.2" stroke-linecap="round"/><path d="M10 18c1.2 1.3 2 1.8 4 1.8s2.8-0.5 4-1.8" stroke="#22d3a0" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+          <div class="hist-info">
+            <div class="hist-top">
+              <span class="hist-mood">Calm (7/10)</span>
+              <span class="hist-time">Feb 10 · 9:00 PM</span>
+            </div>
+            <div class="hist-factors">
+              <span class="hist-factor">Meditation</span>
+              <span class="hist-factor">Nature</span>
+            </div>
+          </div>
+          <div class="hist-bar">
+            <div class="hist-bar-bg"><div class="hist-bar-fill" style="width:70%;background:linear-gradient(90deg,#a78bfa,#7c3aed)"></div></div>
+          </div>
+        </div>
+
+        <div class="history-entry">
+          <div class="hist-emoji" style="font-size:0;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="11" stroke="#ffb347" stroke-width="1.4"/><circle cx="11" cy="11.5" r="1.3" fill="#ffb347"/><circle cx="17" cy="11.5" r="1.3" fill="#ffb347"/><path d="M9 17c1.3 2.5 3 3.5 5 3.5s3.7-1 5-3.5" stroke="#ffb347" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+          <div class="hist-info">
+            <div class="hist-top">
+              <span class="hist-mood">Great (9/10)</span>
+              <span class="hist-time">Feb 9 · 8:45 PM</span>
+            </div>
+            <div class="hist-factors">
+              <span class="hist-factor">Music</span>
+              <span class="hist-factor">Exercise</span>
+            </div>
+          </div>
+          <div class="hist-bar">
+            <div class="hist-bar-bg"><div class="hist-bar-fill" style="width:90%;background:linear-gradient(90deg,#0dd9c8,#22d3a0)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Insight -->
+      <div class="card" style="background:linear-gradient(135deg,rgba(13,217,200,0.08),rgba(34,211,160,0.05));border-color:rgba(13,217,200,0.2);">
+        <div class="card-title"><div class="card-title-dot" style="background:var(--teal)"></div> AI Insight</div>
+        <div style="font-size:0.88rem;color:var(--text-2);line-height:1.7;margin-bottom:14px;">
+          Your mood tends to peak on <strong style="color:var(--teal)">Fridays and Saturdays</strong> and dip mid-week. Exercise appears to be your strongest positive mood trigger — days with exercise average <strong style="color:var(--teal)">23% higher</strong> wellness scores.
+        </div>
+        <div style="font-size:0.8rem;padding:10px 14px;background:var(--bg-elevated);border-radius:var(--radius-sm);color:var(--text-2);font-style:italic;">
+          Try scheduling light exercise on Tuesday/Wednesday to smooth your weekly mood curve.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="#22d3a0" stroke-width="1.5"/><path d="M5.5 9l2.5 2.5 4.5-4.5" stroke="#22d3a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  Mood logged successfully!
+</div>
+
+<script>
+  let selectedMood = 'Great', selectedScore = 90;
+
+  function selectMood(el) {
+    document.querySelectorAll('.emoji-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedMood = el.dataset.mood;
+    selectedScore = parseInt(el.dataset.score);
+  }
+
+  function updateSlider(input) {
+    const val = input.value;
+    document.getElementById('intensityVal').textContent = val;
+    document.getElementById('sliderFill').style.width = ((val-1)/9*100) + '%';
+  }
+
+  function toggleFactor(el) { el.classList.toggle('active'); }
+
+  function logMood() {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  // Set date
+  const d = new Date();
+  document.getElementById('dateDisplay').textContent = d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',year:'numeric'});
+
+  // Animate bars on load
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.querySelectorAll('.wc-bar-fill').forEach(el => {
+        const h = el.style.height;
+        el.style.height = '0%';
+        requestAnimationFrame(() => { el.style.transition = 'height 1s cubic-bezier(0.4,0,0.2,1)'; el.style.height = h; });
+      });
+      document.querySelectorAll('.hist-bar-fill').forEach(el => {
+        const w = el.style.width;
+        el.style.width = '0%';
+        requestAnimationFrame(() => { el.style.transition = 'width 1s cubic-bezier(0.4,0,0.2,1)'; el.style.width = w; });
+      });
+    }, 300);
+    // Init slider fill
+    document.getElementById('sliderFill').style.width = '60%';
+  });
+</script>
+</body>
+</html>

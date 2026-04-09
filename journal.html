@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PsychAI — Journal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;800;900&family=DM+Sans:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{--bg-base:#080c12;--bg-surface:#0d1420;--bg-elevated:#111827;--bg-card:#141d2b;--bg-hover:#1a2438;--border:rgba(255,255,255,0.06);--border-bright:rgba(255,255,255,0.12);--teal:#0dd9c8;--teal-dim:rgba(13,217,200,0.12);--teal-glow:0 0 32px rgba(13,217,200,0.25);--coral:#ff6b8a;--coral-dim:rgba(255,107,138,0.12);--amber:#ffb347;--amber-dim:rgba(255,179,71,0.12);--green:#22d3a0;--green-dim:rgba(34,211,160,0.12);--violet:#a78bfa;--violet-dim:rgba(167,139,250,0.12);--text-1:#f0f4f8;--text-2:#8b9ab0;--text-3:#4e5f74;--radius-sm:10px;--radius-md:16px;--radius-lg:24px}
+    .light-mode{--bg-base:#f8f9fb;--bg-surface:#fff;--bg-elevated:#f1f3f4;--bg-card:#fff;--bg-hover:#e8eef3;--border:rgba(0,0,0,0.08);--border-bright:rgba(0,0,0,0.15);--teal:#0ea5a5;--teal-dim:rgba(14,165,165,0.12);--teal-glow:0 0 32px rgba(14,165,165,0.25);--text-1:#1a2332;--text-2:#5f6c7b;--text-3:#8b9ab0}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg-base);color:var(--text-1);line-height:1.6;overflow-x:hidden;min-height:100vh}
+    body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:0.4}
+    .bg-orbs{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+    .orb{position:absolute;border-radius:50%;filter:blur(100px);animation:orbFloat 22s ease-in-out infinite}
+    .orb-1{width:500px;height:500px;background:rgba(167,139,250,0.05);top:-150px;right:-100px}
+    .orb-2{width:400px;height:400px;background:rgba(13,217,200,0.04);bottom:-80px;left:-80px;animation-delay:-9s}
+    @keyframes orbFloat{0%,100%{transform:translate(0,0)}50%{transform:translate(18px,-18px)}}
+    @keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 6px var(--green)}50%{opacity:0.3;box-shadow:none}}
+    .shell{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:28px 24px 60px}
+    .site-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:36px;animation:fadeDown 0.7s ease both}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+    .brand-mark{width:40px;height:40px;background:linear-gradient(135deg,var(--teal),#0a8f84);border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:var(--teal-glow)}
+    .brand-name{font-family:'Orbitron',sans-serif;font-size:1.3rem;font-weight:800;background:linear-gradient(135deg,#fff,var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .header-right{display:flex;align-items:center;gap:12px}
+    .back-btn{display:flex;align-items:center;gap:8px;padding:9px 18px;background:var(--bg-card);border:1px solid var(--border-bright);border-radius:100px;font-size:0.85rem;font-weight:600;color:var(--text-2);text-decoration:none;transition:all 0.2s}
+    .back-btn:hover{color:var(--teal);border-color:var(--teal)}
+    .theme-toggle{width:36px;height:36px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)}
+    .live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+    .new-btn{display:flex;align-items:center;gap:8px;padding:10px 20px;background:linear-gradient(135deg,var(--violet),#7c3aed);border:none;border-radius:100px;font-family:'Orbitron',sans-serif;font-size:0.78rem;font-weight:700;color:#fff;cursor:pointer;transition:all 0.25s;letter-spacing:0.04em;box-shadow:0 0 24px rgba(167,139,250,0.3)}
+    .new-btn:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(167,139,250,0.5)}
+    .layout{display:grid;grid-template-columns:280px 1fr;gap:20px;align-items:start}
+    .panel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px}
+    .panel-title{font-family:'Orbitron',sans-serif;font-size:0.78rem;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:16px}
+    .search-box{display:flex;align-items:center;gap:8px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;margin-bottom:14px}
+    .search-box input{background:none;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:0.85rem;color:var(--text-1);width:100%}
+    .search-box input::placeholder{color:var(--text-3)}
+    .entry-item{padding:13px;border-radius:var(--radius-sm);cursor:pointer;transition:all 0.2s;border:1px solid transparent;margin-bottom:6px}
+    .entry-item:hover{background:var(--bg-hover);border-color:var(--border)}
+    .entry-item.active{background:var(--violet-dim);border-color:rgba(167,139,250,0.25)}
+    .ei-date{font-family:'Orbitron',sans-serif;font-size:0.7rem;font-weight:700;margin-bottom:4px}
+    .ei-title{font-size:0.85rem;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ei-preview{font-size:0.73rem;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ei-mood{display:flex;align-items:center;gap:6px;margin-top:6px}
+    .mood-dot{width:8px;height:8px;border-radius:50%}
+    /* Editor */
+    .editor{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:36px;animation:fadeUp 0.6s ease 0.2s both}
+    .editor-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+    .entry-date-display{font-family:'Orbitron',sans-serif;font-size:0.8rem;color:var(--text-2);font-weight:600}
+    .editor-actions{display:flex;gap:8px}
+    .action-btn{display:flex;align-items:center;gap:6px;padding:8px 16px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:0.8rem;font-weight:600;color:var(--text-2);cursor:pointer;transition:all 0.2s}
+    .action-btn:hover{border-color:var(--teal);color:var(--teal)}
+    .entry-title-input{font-family:'Orbitron',sans-serif;font-size:1.5rem;font-weight:800;color:var(--text-1);background:none;border:none;outline:none;width:100%;margin-bottom:20px}
+    .entry-title-input::placeholder{color:var(--text-3)}
+    /* Mood selector row */
+    .mood-row{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+    .mood-chip{display:flex;align-items:center;gap:6px;padding:7px 14px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:100px;font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.2s;color:var(--text-2)}
+    .mood-chip:hover{border-color:var(--border-bright);color:var(--text-1)}
+    .mood-chip.active{border-color:var(--violet);background:var(--violet-dim);color:var(--violet)}
+    .mood-icon-wrap{width:20px;height:20px;display:flex;align-items:center;justify-content:center}
+    /* Editor toolbar */
+    .toolbar{display:flex;gap:4px;margin-bottom:14px;padding:10px;background:var(--bg-elevated);border-radius:var(--radius-sm);flex-wrap:wrap}
+    .tb-btn{padding:6px 10px;background:none;border:none;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;transition:all 0.15s;color:var(--text-2)}
+    .tb-btn:hover{background:var(--bg-hover);color:var(--text-1)}
+    .tb-divider{width:1px;height:24px;background:var(--border);margin:0 4px;align-self:center}
+    /* Writing area */
+    .writing-area{width:100%;background:transparent;border:none;outline:none;font-family:'Lora',serif;font-size:1rem;color:var(--text-1);resize:none;min-height:280px;line-height:1.85;caret-color:var(--teal)}
+    .writing-area::placeholder{color:var(--text-3);font-style:italic}
+    /* Prompts */
+    .prompts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:20px;padding-top:20px;border-top:1px solid var(--border)}
+    .prompt-card{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;cursor:pointer;transition:all 0.2s}
+    .prompt-card:hover{border-color:var(--violet);background:var(--violet-dim)}
+    .prompt-text{font-size:0.8rem;color:var(--text-2);line-height:1.5;font-style:italic}
+    .prompt-label{font-size:0.68rem;font-weight:700;color:var(--violet);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px}
+    /* Stats strip */
+    .stats-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;animation:fadeUp 0.6s ease 0.12s both}
+    .stat-chip{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px 16px;display:flex;align-items:center;gap:10px}
+    .stat-chip-val{font-family:'Orbitron',sans-serif;font-size:1.2rem;font-weight:800}
+    .stat-chip-label{font-size:0.72rem;color:var(--text-2)}
+    .save-btn{display:flex;align-items:center;gap:8px;padding:12px 24px;background:linear-gradient(135deg,var(--violet),#7c3aed);border:none;border-radius:var(--radius-md);font-family:'Orbitron',sans-serif;font-size:0.82rem;font-weight:700;color:#fff;cursor:pointer;transition:all 0.25s;box-shadow:0 0 20px rgba(167,139,250,0.3)}
+    .save-btn:hover{transform:translateY(-2px);box-shadow:0 0 36px rgba(167,139,250,0.5)}
+    .word-count{font-size:0.75rem;color:var(--text-3);margin-left:auto}
+    .ai-insight-strip{background:linear-gradient(135deg,rgba(167,139,250,0.08),rgba(13,217,200,0.05));border:1px solid rgba(167,139,250,0.2);border-radius:var(--radius-md);padding:16px;margin-top:16px;display:flex;align-items:flex-start;gap:12px}
+    .toast{position:fixed;bottom:28px;right:28px;background:linear-gradient(135deg,#1a1a2e,#0f0f1a);border:1px solid rgba(167,139,250,0.4);border-radius:var(--radius-md);padding:14px 20px;display:flex;align-items:center;gap:10px;font-size:0.88rem;font-weight:600;color:var(--violet);z-index:1000;transform:translateY(100px);opacity:0;transition:all 0.4s cubic-bezier(0.4,0,0.2,1)}
+    .toast.show{transform:translateY(0);opacity:1}
+  </style>
+</head>
+<body>
+<div class="bg-orbs"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+<div class="shell">
+  <header class="site-header">
+    <a href="main.html" class="brand">
+      <div class="brand-mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3C7.03 3 3 7.03 3 12s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 2c1.85 0 3.55.6 4.93 1.6L5.6 16.93A6.96 6.96 0 015 14c0-3.87 3.13-7 7-7zm0 14c-1.85 0-3.55-.6-4.93-1.6L18.4 7.07A6.96 6.96 0 0119 10c0 3.87-3.13 7-7 7z" fill="#0dd9c8"/></svg></div>
+      <span class="brand-name">PsychAI</span>
+    </a>
+    <div class="header-right">
+      <div style="display:flex;align-items:center;gap:8px;background:var(--bg-card);border:1px solid var(--border-bright);padding:8px 16px;border-radius:100px;font-size:0.8rem;color:var(--text-2);font-weight:500;"><div class="live-dot"></div> Auto-saving</div>
+      <button class="new-btn" onclick="newEntry()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> New Entry</button>
+      <a href="main.html" class="back-btn"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</a>
+      <div class="theme-toggle" onclick="document.body.classList.toggle('light-mode')"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+    </div>
+  </header>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;animation:fadeUp 0.6s ease 0.1s both">
+    <div>
+      <div style="font-family:'Orbitron',sans-serif;font-size:1.9rem;font-weight:800;background:linear-gradient(135deg,#fff,var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">My Journal</div>
+      <div style="font-size:0.9rem;color:var(--text-2);margin-top:4px">Your private space for reflection and growth</div>
+    </div>
+  </div>
+
+  <div class="stats-strip">
+    <div class="stat-chip"><div style="width:36px;height:36px;background:var(--violet-dim);border-radius:10px;display:flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 15V5a2 2 0 012-2h8a2 2 0 012 2v10" stroke="#a78bfa" stroke-width="1.4"/><path d="M3 15h12M7 7h4M7 10h4" stroke="#a78bfa" stroke-width="1.4" stroke-linecap="round"/></svg></div><div><div class="stat-chip-val" style="color:var(--violet)">48</div><div class="stat-chip-label">Entries</div></div></div>
+    <div class="stat-chip"><div style="width:36px;height:36px;background:var(--teal-dim);border-radius:10px;display:flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 13l5-6 3.5 4 2.5-3 3 5" stroke="#0dd9c8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="stat-chip-val" style="color:var(--teal)">18</div><div class="stat-chip-label">Day Streak</div></div></div>
+    <div class="stat-chip"><div style="width:36px;height:36px;background:var(--amber-dim);border-radius:10px;display:flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 4h10M4 8h10M4 12h6" stroke="#ffb347" stroke-width="1.4" stroke-linecap="round"/></svg></div><div><div class="stat-chip-val" style="color:var(--amber)">12k</div><div class="stat-chip-label">Words Written</div></div></div>
+    <div class="stat-chip"><div style="width:36px;height:36px;background:var(--green-dim);border-radius:10px;display:flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6" stroke="#22d3a0" stroke-width="1.4"/><path d="M6 9l2.5 2.5 4-4" stroke="#22d3a0" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="stat-chip-val" style="color:var(--green)">74%</div><div class="stat-chip-label">Positive Entries</div></div></div>
+  </div>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <div class="panel" style="animation:fadeUp 0.6s ease 0.15s both">
+      <div class="panel-title">All Entries</div>
+      <div class="search-box">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4" stroke="var(--text-3)" stroke-width="1.3"/><path d="M9.5 9.5L12 12" stroke="var(--text-3)" stroke-width="1.3" stroke-linecap="round"/></svg>
+        <input type="text" placeholder="Search entries...">
+      </div>
+      <div class="entry-item active" onclick="loadEntry(this,'Breakthrough Moment — Work Anxiety')">
+        <div class="ei-date" style="color:var(--teal)">Feb 12, 2026</div>
+        <div class="ei-title">Breakthrough Moment — Work Anxiety</div>
+        <div class="ei-preview">Today I finally understood why the pressure builds...</div>
+        <div class="ei-mood"><div class="mood-dot" style="background:var(--teal)"></div><span style="font-size:0.7rem;color:var(--text-2)">Hopeful · 8/10</span></div>
+      </div>
+      <div class="entry-item" onclick="loadEntry(this,'The Meeting That Triggered Everything')">
+        <div class="ei-date">Feb 11, 2026</div>
+        <div class="ei-title">The Meeting That Triggered Everything</div>
+        <div class="ei-preview">My manager pulled me aside and all the old fears...</div>
+        <div class="ei-mood"><div class="mood-dot" style="background:var(--coral)"></div><span style="font-size:0.7rem;color:var(--text-2)">Anxious · 4/10</span></div>
+      </div>
+      <div class="entry-item" onclick="loadEntry(this,'Morning Pages — Finding Calm')">
+        <div class="ei-date">Feb 10, 2026</div>
+        <div class="ei-title">Morning Pages — Finding Calm</div>
+        <div class="ei-preview">Woke up early and just sat with the silence...</div>
+        <div class="ei-mood"><div class="mood-dot" style="background:var(--violet)"></div><span style="font-size:0.7rem;color:var(--text-2)">Calm · 7/10</span></div>
+      </div>
+      <div class="entry-item" onclick="loadEntry(this,'Gratitude Check-In')">
+        <div class="ei-date">Feb 9, 2026</div>
+        <div class="ei-title">Gratitude Check-In</div>
+        <div class="ei-preview">Three things that went right this week...</div>
+        <div class="ei-mood"><div class="mood-dot" style="background:var(--green)"></div><span style="font-size:0.7rem;color:var(--text-2)">Great · 9/10</span></div>
+      </div>
+      <div class="entry-item" onclick="loadEntry(this,'Setback and Recovery')">
+        <div class="ei-date">Feb 7, 2026</div>
+        <div class="ei-title">Setback and Recovery</div>
+        <div class="ei-preview">Hard day at work. Old patterns showed up again...</div>
+        <div class="ei-mood"><div class="mood-dot" style="background:var(--amber)"></div><span style="font-size:0.7rem;color:var(--text-2)">Mixed · 5/10</span></div>
+      </div>
+      <div style="text-align:center;padding:10px;font-size:0.78rem;color:var(--text-3);cursor:pointer" onmouseover="this.style.color='var(--violet)'" onmouseout="this.style.color='var(--text-3)'">View all 48 entries →</div>
+    </div>
+
+    <!-- Editor -->
+    <div class="editor">
+      <div class="editor-meta">
+        <div class="entry-date-display" id="entryDateDisplay">Thursday, February 12, 2026</div>
+        <div class="editor-actions">
+          <div class="action-btn" style="color:var(--violet);border-color:rgba(167,139,250,0.3)">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2a3 3 0 00-2 5.24V9h4V7.24A3 3 0 007 2z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M5.5 9h3M6 11h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            AI Reflect
+          </div>
+          <div class="action-btn">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v7M4.5 7L7 9.5 9.5 7M2 11h10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Export
+          </div>
+          <button class="save-btn" onclick="saveEntry()">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M10.5 11.5H3.5A1 1 0 012.5 10.5V3L4 1.5H10.5a1 1 0 011 1v9a1 1 0 01-1 1zM4 1.5v3.5h6V1.5M4.5 11.5V8.5h5v3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Save
+          </button>
+        </div>
+      </div>
+
+      <!-- Mood row -->
+      <div class="mood-row">
+        <div style="font-size:0.8rem;font-weight:600;color:var(--text-2);margin-right:6px;align-self:center">Mood:</div>
+        <div class="mood-chip active" onclick="selectMood(this)">
+          <div class="mood-icon-wrap"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" fill="rgba(13,217,200,0.12)" stroke="rgba(13,217,200,0.4)" stroke-width="1.2"/><circle cx="6.5" cy="7.5" r="1.2" fill="#0dd9c8"/><circle cx="11.5" cy="7.5" r="1.2" fill="#0dd9c8"/><path d="M6 12c.8 1.5 6 1.5 6 0" stroke="#0dd9c8" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+          Hopeful
+        </div>
+        <div class="mood-chip" onclick="selectMood(this)">
+          <div class="mood-icon-wrap"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" fill="rgba(34,211,160,0.1)" stroke="rgba(34,211,160,0.35)" stroke-width="1.2"/><circle cx="6.5" cy="7.5" r="1.2" fill="#22d3a0"/><circle cx="11.5" cy="7.5" r="1.2" fill="#22d3a0"/><path d="M5.5 11c1 2 6 2 7 0" fill="rgba(34,211,160,0.15)" stroke="#22d3a0" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+          Joyful
+        </div>
+        <div class="mood-chip" onclick="selectMood(this)">
+          <div class="mood-icon-wrap"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" fill="rgba(139,154,176,0.1)" stroke="rgba(139,154,176,0.3)" stroke-width="1.2"/><circle cx="6.5" cy="7.5" r="1.2" fill="#8b9ab0"/><circle cx="11.5" cy="7.5" r="1.2" fill="#8b9ab0"/><path d="M6 12h6" stroke="#8b9ab0" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+          Neutral
+        </div>
+        <div class="mood-chip" onclick="selectMood(this)">
+          <div class="mood-icon-wrap"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" fill="rgba(99,102,241,0.1)" stroke="rgba(99,102,241,0.3)" stroke-width="1.2"/><circle cx="6.5" cy="7.5" r="1.2" fill="#818cf8"/><circle cx="11.5" cy="7.5" r="1.2" fill="#818cf8"/><path d="M6 13c.8-1.5 6-1.5 6 0" stroke="#818cf8" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+          Sad
+        </div>
+        <div class="mood-chip" onclick="selectMood(this)">
+          <div class="mood-icon-wrap"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="8" fill="rgba(255,107,138,0.1)" stroke="rgba(255,107,138,0.3)" stroke-width="1.2"/><circle cx="6.5" cy="7.5" r="1.2" fill="#ff6b8a"/><circle cx="11.5" cy="7.5" r="1.2" fill="#ff6b8a"/><path d="M6 12q1.5-2 3 0t3 0" stroke="#ff6b8a" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+          Anxious
+        </div>
+        <div class="word-count" id="wordCount">0 words</div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <button class="tb-btn"><b>B</b></button>
+        <button class="tb-btn"><i>I</i></button>
+        <button class="tb-btn"><u>U</u></button>
+        <div class="tb-divider"></div>
+        <button class="tb-btn">H1</button>
+        <button class="tb-btn">H2</button>
+        <button class="tb-btn">List</button>
+        <button class="tb-btn">Quote</button>
+        <div class="tb-divider"></div>
+        <button class="tb-btn" style="color:var(--violet)">✦ Prompt Me</button>
+        <button class="tb-btn">Focus Mode</button>
+      </div>
+
+      <!-- Title -->
+      <input class="entry-title-input" id="entryTitle" value="Breakthrough Moment — Work Anxiety" placeholder="Entry title...">
+
+      <!-- Writing area -->
+      <textarea class="writing-area" id="writingArea" oninput="updateWordCount(this)" placeholder="Begin writing... let your thoughts flow freely. There's no right or wrong way to journal.">Today during my session with Dr. Kashish, something clicked. I've been treating my anxiety as an enemy — something to defeat, to push through, to overcome. But she asked me something simple: "What if your anxiety was trying to protect you?"
+
+I sat with that for a long time after the session. The promotion, the new responsibilities — my mind isn't broken for feeling overwhelmed. It's doing its job. Maybe too well.
+
+I used the 4-7-8 breathing before walking into the afternoon standup, and for the first time in weeks, I actually heard what my colleagues were saying instead of just waiting for it to end. That felt like a win.
+
+Three things I'm grateful for today:
+- The morning was quiet and I made tea before anything else started
+- My manager actually smiled when I presented the Q2 roadmap
+- I texted my friend Ananya and we're meeting Saturday
+
+Tomorrow I want to try the worry-time technique Dr. Kashish assigned. Set a 20-minute block, write down every anxious thought, then close the notebook. I'll report back.</textarea>
+
+      <!-- AI insight -->
+      <div class="ai-insight-strip">
+        <div style="width:36px;height:36px;background:linear-gradient(135deg,var(--violet),#7c3aed);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="7" r="3" fill="#fff" opacity="0.9"/><path d="M4 15c0-2.76 2.24-5 5-5s5 2.24 5 5" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/><path d="M14 3l1.5 1.5M15.5 3L14 4.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div style="font-size:0.78rem;font-weight:700;color:var(--violet);margin-bottom:4px">AI Reflection</div>
+          <div style="font-size:0.83rem;color:var(--text-2);line-height:1.6">This entry shows significant cognitive reframing — shifting from "anxiety as enemy" to "anxiety as protector" is a hallmark of CBT progress. The gratitude list and specific behavioral plans indicate strong therapeutic engagement.</div>
+        </div>
+      </div>
+
+      <!-- Writing prompts -->
+      <div class="prompts">
+        <div class="prompt-card" onclick="insertPrompt('What emotion am I sitting with right now, and where do I feel it in my body?')">
+          <div class="prompt-label">Body Scan</div>
+          <div class="prompt-text">"What emotion am I sitting with right now, and where do I feel it in my body?"</div>
+        </div>
+        <div class="prompt-card" onclick="insertPrompt('What would I tell a close friend who was experiencing exactly what I am today?')">
+          <div class="prompt-label">Self-Compassion</div>
+          <div class="prompt-text">"What would I tell a close friend who was experiencing exactly what I am today?"</div>
+        </div>
+        <div class="prompt-card" onclick="insertPrompt('What small thing could I do tomorrow that my future self would thank me for?')">
+          <div class="prompt-label">Future Self</div>
+          <div class="prompt-text">"What small thing could I do tomorrow that my future self would thank me for?"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="#a78bfa" stroke-width="1.5"/><path d="M5.5 9l2.5 2.5 4.5-4.5" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  Journal entry saved!
+</div>
+
+<script>
+  function selectMood(el) { document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('active')); el.classList.add('active'); }
+  function updateWordCount(el) { const words = el.value.trim().split(/\s+/).filter(w => w).length; document.getElementById('wordCount').textContent = words + ' words'; }
+  function loadEntry(el, title) { document.querySelectorAll('.entry-item').forEach(e => e.classList.remove('active')); el.classList.add('active'); document.getElementById('entryTitle').value = title; }
+  function newEntry() { document.querySelectorAll('.entry-item').forEach(e => e.classList.remove('active')); document.getElementById('entryTitle').value = ''; document.getElementById('writingArea').value = ''; document.getElementById('wordCount').textContent = '0 words'; document.getElementById('entryTitle').focus(); }
+  function insertPrompt(p) { const ta = document.getElementById('writingArea'); ta.value += (ta.value ? '\n\n' : '') + p + '\n'; ta.focus(); updateWordCount(ta); }
+  function saveEntry() { const toast = document.getElementById('toast'); toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3000); }
+  window.onload = () => { const ta = document.getElementById('writingArea'); updateWordCount(ta); };
+</script>
+</body>
+</html>

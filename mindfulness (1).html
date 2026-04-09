@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PsychAI — Mindfulness</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg-base: #080c12; --bg-surface: #0d1420; --bg-elevated: #111827;
+      --bg-card: #141d2b; --bg-hover: #1a2438;
+      --border: rgba(255,255,255,0.06); --border-bright: rgba(255,255,255,0.12);
+      --teal: #0dd9c8; --teal-dim: rgba(13,217,200,0.12); --teal-glow: 0 0 32px rgba(13,217,200,0.25);
+      --coral: #ff6b8a; --coral-dim: rgba(255,107,138,0.12);
+      --amber: #ffb347; --amber-dim: rgba(255,179,71,0.12);
+      --green: #22d3a0; --green-dim: rgba(34,211,160,0.12);
+      --violet: #a78bfa; --violet-dim: rgba(167,139,250,0.12);
+      --indigo: #818cf8; --indigo-dim: rgba(129,140,248,0.12);
+      --red: #ef4444; --red-dim: rgba(239,68,68,0.12);
+      --text-1: #f0f4f8; --text-2: #8b9ab0; --text-3: #4e5f74;
+      --radius-sm: 10px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 32px;
+    }
+    .light-mode {
+      --bg-base:#f8f9fb;--bg-surface:#ffffff;--bg-elevated:#f1f3f4;--bg-card:#ffffff;--bg-hover:#e8eef3;
+      --border:rgba(0,0,0,0.08);--border-bright:rgba(0,0,0,0.15);
+      --teal:#0ea5a5;--teal-dim:rgba(14,165,165,0.12);--teal-glow:0 0 32px rgba(14,165,165,0.25);
+      --text-1:#1a2332;--text-2:#5f6c7b;--text-3:#8b9ab0;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family:'DM Sans',sans-serif; background:var(--bg-base); color:var(--text-1); line-height:1.6; overflow-x:hidden; min-height:100vh; }
+    body::before { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events:none; z-index:9999; opacity:0.4; }
+    .bg-orbs { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+    .orb { position:absolute; border-radius:50%; filter:blur(120px); animation:orbFloat 24s ease-in-out infinite; }
+    .orb-1 { width:700px; height:700px; background:rgba(129,140,248,0.05); top:-200px; left:-200px; }
+    .orb-2 { width:500px; height:500px; background:rgba(167,139,250,0.04); bottom:-100px; right:-100px; animation-delay:-10s; }
+    .orb-3 { width:300px; height:300px; background:rgba(13,217,200,0.04); top:40%; left:50%; animation-delay:-5s; }
+    @keyframes orbFloat { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(25px,-15px) scale(1.04)} 66%{transform:translate(-15px,25px) scale(0.96)} }
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes pulse { 0%,100%{opacity:1;box-shadow:0 0 6px var(--green)} 50%{opacity:0.3;box-shadow:none} }
+    @keyframes breatheExpand { 0%,100%{transform:scale(1);opacity:0.8} 50%{transform:scale(1.3);opacity:1} }
+    @keyframes ringPulse { 0%,100%{opacity:0.3;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.15)} }
+
+    .shell { position:relative; z-index:1; max-width:1440px; margin:0 auto; padding:28px 24px 60px; }
+
+    /* Header */
+    .site-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:40px; animation:fadeDown 0.7s ease both; }
+    .brand { display:flex; align-items:center; gap:12px; text-decoration:none; }
+    .brand-mark { width:40px; height:40px; background:linear-gradient(135deg,var(--teal),#0a8f84); border-radius:10px; display:flex; align-items:center; justify-content:center; box-shadow:var(--teal-glow); }
+    .brand-name { font-family:'Orbitron',sans-serif; font-size:1.3rem; font-weight:800; background:linear-gradient(135deg,#fff,var(--teal)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .header-right { display:flex; align-items:center; gap:12px; }
+    .back-btn { display:flex; align-items:center; gap:8px; padding:9px 18px; background:var(--bg-card); border:1px solid var(--border-bright); border-radius:100px; font-size:0.85rem; font-weight:600; color:var(--text-2); cursor:pointer; transition:all 0.2s ease; text-decoration:none; }
+    .back-btn:hover { color:var(--teal); border-color:var(--teal); }
+    .theme-toggle { width:36px; height:36px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s ease; color:var(--text-2); }
+    .theme-toggle:hover { border-color:var(--border-bright); color:var(--text-1); }
+    .live-dot { width:7px; height:7px; background:var(--green); border-radius:50%; animation:pulse 2s ease-in-out infinite; }
+
+    .page-title-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:36px; animation:fadeUp 0.6s ease 0.1s both; }
+    .page-title { font-family:'Orbitron',sans-serif; font-size:1.9rem; font-weight:800; background:linear-gradient(135deg,#fff,var(--indigo)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .page-sub { font-size:0.9rem; color:var(--text-2); margin-top:4px; }
+
+    /* Session stats row */
+    .session-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:28px; animation:fadeUp 0.6s ease 0.12s both; }
+    .stat-pill { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md); padding:16px 20px; display:flex; align-items:center; gap:14px; }
+    .stat-pill-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .stat-pill-val { font-family:'Orbitron',sans-serif; font-size:1.3rem; font-weight:800; }
+    .stat-pill-label { font-size:0.75rem; color:var(--text-2); font-weight:500; }
+
+    /* Main layout */
+    .main-layout { display:grid; grid-template-columns:1fr 360px; gap:20px; align-items:start; }
+
+    /* Breathing exercise */
+    .breathing-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-xl); padding:40px; text-align:center; animation:fadeUp 0.6s ease 0.2s both; margin-bottom:20px; position:relative; overflow:hidden; }
+    .breathing-card::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 80% 60% at 50% 0%, rgba(129,140,248,0.06) 0%, transparent 70%); pointer-events:none; }
+    .breathe-label { font-size:0.78rem; color:var(--indigo); text-transform:uppercase; letter-spacing:0.12em; font-weight:700; margin-bottom:24px; }
+    .breathe-ring-container { position:relative; width:200px; height:200px; margin:0 auto 32px; }
+    .breathe-ring-outer { position:absolute; inset:0; border-radius:50%; background:rgba(129,140,248,0.04); animation:ringPulse 4s ease-in-out infinite; }
+    .breathe-ring-mid { position:absolute; inset:20px; border-radius:50%; background:rgba(129,140,248,0.07); animation:ringPulse 4s ease-in-out infinite 0.5s; }
+    .breathe-circle {
+      position:absolute; inset:40px; border-radius:50%;
+      background:radial-gradient(circle, rgba(129,140,248,0.35) 0%, rgba(129,140,248,0.15) 60%, transparent 100%);
+      border:2px solid rgba(129,140,248,0.4); cursor:pointer;
+      transition:all 0.3s ease;
+      display:flex; align-items:center; justify-content:center; flex-direction:column;
+    }
+    .breathe-circle.running { animation:breatheExpand 4s ease-in-out infinite; }
+    .breathe-inner-text { font-family:'Orbitron',sans-serif; font-size:0.8rem; font-weight:700; color:var(--indigo); pointer-events:none; }
+    .breathe-timer { font-family:'Orbitron',sans-serif; font-size:2rem; font-weight:900; color:#fff; pointer-events:none; }
+    .breathe-instruction { font-size:1.1rem; font-weight:600; color:var(--text-1); margin-bottom:8px; min-height:1.7em; }
+    .breathe-phase { font-size:0.85rem; color:var(--text-2); margin-bottom:24px; min-height:1.5em; }
+    .breathe-controls { display:flex; gap:12px; justify-content:center; }
+    .breathe-btn {
+      padding:12px 28px; border-radius:100px; font-family:'Orbitron',sans-serif; font-size:0.82rem; font-weight:700;
+      cursor:pointer; transition:all 0.25s ease; letter-spacing:0.04em; border:none;
+    }
+    .breathe-btn.primary { background:linear-gradient(135deg,var(--indigo),#6366f1); color:#fff; box-shadow:0 0 24px rgba(129,140,248,0.3); }
+    .breathe-btn.primary:hover { box-shadow:0 0 40px rgba(129,140,248,0.5); transform:translateY(-2px); }
+    .breathe-btn.secondary { background:var(--bg-elevated); color:var(--text-2); border:1px solid var(--border-bright); }
+    .breathe-btn.secondary:hover { color:var(--text-1); }
+
+    /* Pattern selector */
+    .pattern-row { display:flex; gap:10px; justify-content:center; margin-bottom:28px; flex-wrap:wrap; }
+    .pattern-chip { padding:7px 16px; background:var(--bg-elevated); border:1px solid var(--border); border-radius:100px; font-size:0.8rem; font-weight:600; cursor:pointer; transition:all 0.2s ease; color:var(--text-2); }
+    .pattern-chip:hover { border-color:var(--border-bright); color:var(--text-1); }
+    .pattern-chip.active { border-color:var(--indigo); background:var(--indigo-dim); color:var(--indigo); }
+
+    /* Meditation library */
+    .library-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:20px; animation:fadeUp 0.6s ease 0.3s both; }
+    .med-card {
+      background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-md);
+      padding:20px; cursor:pointer; transition:all 0.25s ease; position:relative; overflow:hidden;
+    }
+    .med-card::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,var(--card-color,rgba(129,140,248,0.06)),transparent); opacity:0; transition:opacity 0.3s ease; }
+    .med-card:hover { border-color:var(--border-bright); transform:translateY(-2px); }
+    .med-card:hover::before { opacity:1; }
+    .med-card.playing { border-color:var(--teal); background:var(--teal-dim); }
+    .med-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .med-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0; }
+    .med-badge { padding:4px 10px; border-radius:100px; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; }
+    .badge-beginner { background:var(--green-dim); color:var(--green); }
+    .badge-intermediate { background:var(--amber-dim); color:var(--amber); }
+    .badge-advanced { background:var(--coral-dim); color:var(--coral); }
+    .med-title { font-weight:700; font-size:0.95rem; margin-bottom:4px; }
+    .med-desc { font-size:0.8rem; color:var(--text-2); margin-bottom:12px; line-height:1.5; }
+    .med-footer { display:flex; align-items:center; justify-content:space-between; }
+    .med-duration { font-size:0.78rem; color:var(--text-3); display:flex; align-items:center; gap:5px; }
+    .med-play { width:32px; height:32px; border-radius:50%; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.2s ease; }
+    .med-play:hover { transform:scale(1.1); }
+
+    /* Right panel */
+    .right-panel { display:flex; flex-direction:column; gap:16px; }
+    .card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-lg); padding:24px; }
+    .card-title { font-family:'Orbitron',sans-serif; font-size:0.82rem; font-weight:700; color:var(--text-2); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:18px; display:flex; align-items:center; gap:10px; }
+    .card-title-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+
+    /* Today's session */
+    .today-session { animation:fadeUp 0.6s ease 0.15s both; }
+    .session-progress-wrap { margin-bottom:20px; }
+    .session-goal-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:0.85rem; }
+    .session-goal-label { color:var(--text-2); }
+    .session-goal-val { font-weight:700; color:var(--teal); }
+    .progress-bar-bg { height:8px; background:var(--bg-elevated); border-radius:100px; overflow:hidden; }
+    .progress-bar-fill { height:100%; border-radius:100px; background:linear-gradient(90deg,var(--indigo),var(--teal)); transition:width 1s cubic-bezier(0.4,0,0.2,1); }
+
+    /* Mood check */
+    .mood-before-after { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+    .mood-ba-card { background:var(--bg-elevated); border-radius:var(--radius-sm); padding:14px; text-align:center; }
+    .mood-ba-label { font-size:0.7rem; color:var(--text-3); text-transform:uppercase; letter-spacing:0.06em; font-weight:600; margin-bottom:6px; }
+    .mood-ba-val { font-size:1.8rem; }
+    .mood-ba-score { font-family:'Orbitron',sans-serif; font-size:0.9rem; font-weight:700; color:var(--teal); }
+
+    /* Insights */
+    .insight-list { display:flex; flex-direction:column; gap:10px; }
+    .insight-item { display:flex; align-items:flex-start; gap:10px; padding:12px; background:var(--bg-elevated); border-radius:var(--radius-sm); }
+    .insight-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+    .insight-text { font-size:0.83rem; color:var(--text-2); line-height:1.55; }
+    .insight-text strong { color:var(--text-1); }
+
+    /* Reminders */
+    .reminder-item { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--border); }
+    .reminder-item:last-child { border-bottom:none; padding-bottom:0; }
+    .reminder-left { display:flex; align-items:center; gap:10px; }
+    .reminder-icon { font-size:1.1rem; }
+    .reminder-label { font-size:0.85rem; font-weight:600; }
+    .reminder-time { font-size:0.75rem; color:var(--text-2); margin-top:1px; }
+    .toggle-switch { width:40px; height:22px; background:var(--bg-elevated); border:1px solid var(--border-bright); border-radius:100px; cursor:pointer; position:relative; transition:background 0.2s ease; }
+    .toggle-switch.on { background:var(--teal); border-color:var(--teal); }
+    .toggle-knob { width:16px; height:16px; background:#fff; border-radius:50%; position:absolute; top:2px; left:3px; transition:transform 0.2s ease; box-shadow:0 1px 4px rgba(0,0,0,0.3); }
+    .toggle-switch.on .toggle-knob { transform:translateX(18px); }
+  </style>
+</head>
+<body>
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="shell">
+  <header class="site-header">
+    <a href="main.html" class="brand">
+      <div class="brand-mark">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3C7.03 3 3 7.03 3 12s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 2c1.85 0 3.55.6 4.93 1.6L5.6 16.93A6.96 6.96 0 015 14c0-3.87 3.13-7 7-7zm0 14c-1.85 0-3.55-.6-4.93-1.6L18.4 7.07A6.96 6.96 0 0119 10c0 3.87-3.13 7-7 7z" fill="#0dd9c8"/></svg>
+      </div>
+      <span class="brand-name">PsychAI</span>
+    </a>
+    <div class="header-right">
+      <div style="display:flex;align-items:center;gap:8px;background:var(--bg-card);border:1px solid var(--border-bright);padding:8px 16px;border-radius:100px;font-size:0.8rem;color:var(--text-2);font-weight:500;">
+        <div class="live-dot"></div> Live
+      </div>
+      <a href="main.html" class="back-btn">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to Home
+      </a>
+      <div class="theme-toggle" onclick="document.body.classList.toggle('light-mode')">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.9 11.9l1.05 1.06M12.95 3.05l-1.06 1.06M4.1 11.9l-1.05 1.06" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-title-row">
+    <div>
+      <div class="page-title">Mindfulness</div>
+      <div class="page-sub">Breathe, ground, and find your center</div>
+    </div>
+  </div>
+
+  <!-- Stats row -->
+  <div class="session-stats">
+    <div class="stat-pill">
+      <div class="stat-pill-icon" style="background:var(--indigo-dim)">🧘</div>
+      <div><div class="stat-pill-val" style="color:var(--indigo)">142</div><div class="stat-pill-label">Total Sessions</div></div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-pill-icon" style="background:var(--teal-dim)">⏱️</div>
+      <div><div class="stat-pill-val" style="color:var(--teal)">48h</div><div class="stat-pill-label">Mindful Minutes</div></div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-pill-icon" style="background:var(--amber-dim)">🔥</div>
+      <div><div class="stat-pill-val" style="color:var(--amber)">18</div><div class="stat-pill-label">Day Streak</div></div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-pill-icon" style="background:var(--green-dim)">📈</div>
+      <div><div class="stat-pill-val" style="color:var(--green)">+32%</div><div class="stat-pill-label">Stress Reduction</div></div>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <div>
+      <!-- Breathing Exercise -->
+      <div class="breathing-card">
+        <div class="breathe-label">Guided Breathing Exercise</div>
+        <div class="pattern-row">
+          <div class="pattern-chip active" onclick="setPattern('4-7-8',this)">4-7-8 Calm</div>
+          <div class="pattern-chip" onclick="setPattern('box',this)">Box Breathing</div>
+          <div class="pattern-chip" onclick="setPattern('478stress',this)">Stress Relief</div>
+          <div class="pattern-chip" onclick="setPattern('energize',this)">Energize</div>
+          <div class="pattern-chip" onclick="setPattern('sleep',this)">Sleep</div>
+        </div>
+        <div class="breathe-ring-container">
+          <div class="breathe-ring-outer"></div>
+          <div class="breathe-ring-mid"></div>
+          <div class="breathe-circle" id="breatheCircle" onclick="toggleBreathe()">
+            <div class="breathe-timer" id="breatheTimer">4</div>
+            <div class="breathe-inner-text" id="breatheInnerText">TAP</div>
+          </div>
+        </div>
+        <div class="breathe-instruction" id="breatheInstruction">Ready to begin?</div>
+        <div class="breathe-phase" id="breathePhase">Tap the circle or press Start to begin your breathing exercise</div>
+        <div class="breathe-controls">
+          <button class="breathe-btn primary" id="startBtn" onclick="toggleBreathe()">START SESSION</button>
+          <button class="breathe-btn secondary" onclick="resetBreathe()">RESET</button>
+        </div>
+      </div>
+
+      <!-- Meditation Library -->
+      <div style="margin-bottom:16px;animation:fadeUp 0.6s ease 0.25s both;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <div style="font-family:'Orbitron',sans-serif;font-size:0.85rem;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:0.08em;">Meditation Library</div>
+          <div style="display:flex;gap:8px;">
+            <div class="pattern-chip active" style="padding:5px 12px;">All</div>
+            <div class="pattern-chip" style="padding:5px 12px;">Sleep</div>
+            <div class="pattern-chip" style="padding:5px 12px;">Anxiety</div>
+            <div class="pattern-chip" style="padding:5px 12px;">Focus</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="library-grid">
+        <div class="med-card" style="--card-color:rgba(129,140,248,0.08)">
+          <div class="med-header">
+            <div class="med-icon" style="background:var(--indigo-dim)">🌊</div>
+            <span class="med-badge badge-beginner">Beginner</span>
+          </div>
+          <div class="med-title">Ocean Wave Breathing</div>
+          <div class="med-desc">Gentle rhythmic breathing synchronized with ocean sounds for deep calm</div>
+          <div class="med-footer">
+            <div class="med-duration">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v2.5L7.5 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              10 min
+            </div>
+            <button class="med-play" style="background:linear-gradient(135deg,#818cf8,#6366f1);color:#fff;" onclick="playMed(this,'Ocean Wave')">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 2l7 4-7 4V2z" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="med-card" style="--card-color:rgba(13,217,200,0.06)">
+          <div class="med-header">
+            <div class="med-icon" style="background:var(--teal-dim)">🌸</div>
+            <span class="med-badge badge-beginner">Beginner</span>
+          </div>
+          <div class="med-title">Body Scan Relaxation</div>
+          <div class="med-desc">Progressive muscle relaxation to release tension from head to toe</div>
+          <div class="med-footer">
+            <div class="med-duration"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v2.5L7.5 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>15 min</div>
+            <button class="med-play" style="background:linear-gradient(135deg,var(--teal),#0a8f84);color:#080c12;" onclick="playMed(this,'Body Scan')">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 2l7 4-7 4V2z" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="med-card" style="--card-color:rgba(255,179,71,0.06)">
+          <div class="med-header">
+            <div class="med-icon" style="background:var(--amber-dim)">☀️</div>
+            <span class="med-badge badge-intermediate">Intermediate</span>
+          </div>
+          <div class="med-title">Morning Gratitude</div>
+          <div class="med-desc">Start your day with positive affirmations and mindful appreciation</div>
+          <div class="med-footer">
+            <div class="med-duration"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v2.5L7.5 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>8 min</div>
+            <button class="med-play" style="background:linear-gradient(135deg,var(--amber),#e8850a);color:#080c12;" onclick="playMed(this,'Morning Gratitude')">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 2l7 4-7 4V2z" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="med-card" style="--card-color:rgba(167,139,250,0.06)">
+          <div class="med-header">
+            <div class="med-icon" style="background:var(--violet-dim)">🌙</div>
+            <span class="med-badge badge-intermediate">Intermediate</span>
+          </div>
+          <div class="med-title">Deep Sleep Journey</div>
+          <div class="med-desc">Guided visualization to ease into restful, regenerative sleep</div>
+          <div class="med-footer">
+            <div class="med-duration"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v2.5L7.5 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>20 min</div>
+            <button class="med-play" style="background:linear-gradient(135deg,var(--violet),#7c3aed);color:#fff;" onclick="playMed(this,'Deep Sleep')">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 2l7 4-7 4V2z" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="med-card" style="--card-color:rgba(255,107,138,0.06)">
+          <div class="med-header">
+            <div class="med-icon" style="background:var(--coral-dim)">💆</div>
+            <span class="med-badge badge-advanced">Advanced</span>
+          </div>
+          <div class="med-title">Anxiety Release</div>
+          <div class="med-desc">Evidence-based CBT techniques combined with mindfulness for anxiety</div>
+          <div class="med-footer">
+            <div class="med-duration"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v2.5L7.5 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>12 min</div>
+            <button class="med-play" style="background:linear-gradient(135deg,var(--coral),#c0394f);color:#fff;" onclick="playMed(this,'Anxiety Release')">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 2l7 4-7 4V2z" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="med-card" style="--card-color:rgba(34,211,160,0.06)">
+          <div class="med-header">
+            <div class="med-icon" style="background:var(--green-dim)">🎯</div>
+            <span class="med-badge badge-advanced">Advanced</span>
+          </div>
+          <div class="med-title">Deep Focus Flow</div>
+          <div class="med-desc">Binaural beat meditation for peak cognitive performance and clarity</div>
+          <div class="med-footer">
+            <div class="med-duration"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v2.5L7.5 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>25 min</div>
+            <button class="med-play" style="background:linear-gradient(135deg,var(--green),#0a8f7e);color:#080c12;" onclick="playMed(this,'Deep Focus')">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 2l7 4-7 4V2z" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+      <!-- Today's progress -->
+      <div class="card today-session">
+        <div class="card-title"><div class="card-title-dot" style="background:var(--teal)"></div> Today's Goal</div>
+        <div class="session-progress-wrap">
+          <div class="session-goal-row">
+            <span class="session-goal-label">Daily Mindfulness</span>
+            <span class="session-goal-val">14 / 20 min</span>
+          </div>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="dailyProgress" style="width:70%"></div></div>
+        </div>
+        <div class="mood-before-after">
+          <div class="mood-ba-card">
+            <div class="mood-ba-label">Before</div>
+            <div class="mood-ba-val">😰</div>
+            <div class="mood-ba-score">Anxious</div>
+          </div>
+          <div class="mood-ba-card">
+            <div class="mood-ba-label">After</div>
+            <div class="mood-ba-val">😌</div>
+            <div class="mood-ba-score">Calm</div>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:0.8rem;color:var(--green);font-weight:600;">↑ Mood improved after session</div>
+      </div>
+
+      <!-- AI Insights -->
+      <div class="card">
+        <div class="card-title"><div class="card-title-dot" style="background:var(--indigo)"></div> AI Insights</div>
+        <div class="insight-list">
+          <div class="insight-item">
+            <div class="insight-dot" style="background:var(--teal)"></div>
+            <div class="insight-text">Sessions in the <strong>morning (7-9 AM)</strong> show 40% better focus outcomes for you</div>
+          </div>
+          <div class="insight-item">
+            <div class="insight-dot" style="background:var(--violet)"></div>
+            <div class="insight-text"><strong>Body scan</strong> is your most effective technique for anxiety reduction</div>
+          </div>
+          <div class="insight-item">
+            <div class="insight-dot" style="background:var(--amber)"></div>
+            <div class="insight-text">Your average session length has grown from <strong>8 to 14 min</strong> over the past month</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reminders -->
+      <div class="card">
+        <div class="card-title"><div class="card-title-dot" style="background:var(--amber)"></div> Reminders</div>
+        <div class="reminder-item">
+          <div class="reminder-left">
+            <div class="reminder-icon">🌅</div>
+            <div><div class="reminder-label">Morning session</div><div class="reminder-time">7:30 AM daily</div></div>
+          </div>
+          <div class="toggle-switch on" onclick="toggleReminder(this)"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="reminder-item">
+          <div class="reminder-left">
+            <div class="reminder-icon">🌇</div>
+            <div><div class="reminder-label">Evening wind-down</div><div class="reminder-time">9:00 PM daily</div></div>
+          </div>
+          <div class="toggle-switch on" onclick="toggleReminder(this)"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="reminder-item">
+          <div class="reminder-left">
+            <div class="reminder-icon">💼</div>
+            <div><div class="reminder-label">Midday break</div><div class="reminder-time">1:00 PM weekdays</div></div>
+          </div>
+          <div class="toggle-switch" onclick="toggleReminder(this)"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Breathing Engine ──
+  const patterns = {
+    '4-7-8': [{phase:'Inhale',dur:4},{phase:'Hold',dur:7},{phase:'Exhale',dur:8}],
+    'box': [{phase:'Inhale',dur:4},{phase:'Hold',dur:4},{phase:'Exhale',dur:4},{phase:'Hold',dur:4}],
+    '478stress': [{phase:'Inhale',dur:4},{phase:'Hold',dur:7},{phase:'Exhale',dur:8}],
+    'energize': [{phase:'Inhale',dur:4},{phase:'Exhale',dur:2}],
+    'sleep': [{phase:'Inhale',dur:4},{phase:'Hold',dur:4},{phase:'Exhale',dur:6},{phase:'Hold',dur:2}]
+  };
+  const phaseDesc = {
+    'Inhale':'Breathe in slowly through your nose',
+    'Hold':'Hold your breath gently',
+    'Exhale':'Release slowly through your mouth'
+  };
+  let currentPattern = patterns['4-7-8'];
+  let breathing = false, phaseIndex = 0, countdown = 0, timer = null;
+
+  function setPattern(key, el) {
+    document.querySelectorAll('.pattern-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    currentPattern = patterns[key];
+    resetBreathe();
+  }
+
+  function toggleBreathe() {
+    if (breathing) { stopBreathe(); return; }
+    breathing = true;
+    document.getElementById('startBtn').textContent = 'PAUSE';
+    document.getElementById('breatheCircle').classList.add('running');
+    runPhase();
+  }
+
+  function runPhase() {
+    if (!breathing) return;
+    const phase = currentPattern[phaseIndex];
+    countdown = phase.dur;
+    document.getElementById('breatheInstruction').textContent = phase.phase;
+    document.getElementById('breathePhase').textContent = phaseDesc[phase.phase] || '';
+    document.getElementById('breatheInnerText').textContent = phase.phase.toUpperCase();
+    updateTimer();
+    timer = setInterval(() => {
+      countdown--;
+      updateTimer();
+      if (countdown <= 0) {
+        clearInterval(timer);
+        phaseIndex = (phaseIndex + 1) % currentPattern.length;
+        runPhase();
+      }
+    }, 1000);
+  }
+
+  function updateTimer() {
+    document.getElementById('breatheTimer').textContent = countdown;
+  }
+
+  function stopBreathe() {
+    breathing = false;
+    clearInterval(timer);
+    document.getElementById('startBtn').textContent = 'RESUME';
+    document.getElementById('breatheCircle').classList.remove('running');
+  }
+
+  function resetBreathe() {
+    stopBreathe();
+    phaseIndex = 0; countdown = 0;
+    document.getElementById('breatheTimer').textContent = currentPattern[0].dur;
+    document.getElementById('breatheInnerText').textContent = 'TAP';
+    document.getElementById('breatheInstruction').textContent = 'Ready to begin?';
+    document.getElementById('breathePhase').textContent = 'Tap the circle or press Start to begin your breathing exercise';
+    document.getElementById('startBtn').textContent = 'START SESSION';
+  }
+
+  function playMed(btn, name) {
+    document.querySelectorAll('.med-card').forEach(c => c.classList.remove('playing'));
+    const card = btn.closest('.med-card');
+    card.classList.add('playing');
+    btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="2" y="2" width="3" height="8" rx="1" fill="currentColor"/><rect x="7" y="2" width="3" height="8" rx="1" fill="currentColor"/></svg>';
+  }
+
+  function toggleReminder(el) { el.classList.toggle('on'); }
+
+  // Animate progress on load
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const bar = document.getElementById('dailyProgress');
+      bar.style.width = '0%';
+      requestAnimationFrame(() => { bar.style.transition = 'width 1s cubic-bezier(0.4,0,0.2,1)'; bar.style.width = '70%'; });
+    }, 400);
+  });
+</script>
+</body>
+</html>

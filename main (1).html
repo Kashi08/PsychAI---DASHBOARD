@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PsychAI — Mental Health Platform</title>
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap&v=1" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap&v=1" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-base: #080c12;
+      --bg-surface: #0d1420;
+      --bg-elevated: #111827;
+      --bg-card: #141d2b;
+      --bg-hover: #1a2438;
+      --border: rgba(255,255,255,0.06);
+      --border-bright: rgba(255,255,255,0.12);
+
+      --teal: #0dd9c8;
+      --teal-dim: rgba(13,217,200,0.12);
+      --teal-glow: 0 0 32px rgba(13,217,200,0.25);
+      --coral: #ff6b8a;
+      --coral-dim: rgba(255,107,138,0.12);
+      --amber: #ffb347;
+      --amber-dim: rgba(255,179,71,0.12);
+      --green: #22d3a0;
+      --green-dim: rgba(34,211,160,0.12);
+      --red: #ef4444;
+      --red-dim: rgba(239,68,68,0.12);
+
+      --text-1: #f0f4f8;
+      --text-2: #8b9ab0;
+      --text-3: #4e5f74;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+    }
+
+    /* Light Mode Variables */
+    .light-mode {
+      --bg-base: #f8f9fb;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f1f3f4;
+      --bg-card: #ffffff;
+      --bg-hover: #e8eef3;
+      --border: rgba(0,0,0,0.08);
+      --border-bright: rgba(0,0,0,0.15);
+
+      --teal: #0ea5a5;
+      --teal-dim: rgba(14,165,165,0.12);
+      --teal-glow: 0 0 32px rgba(14,165,165,0.25);
+      --coral: #ff6b6b;
+      --coral-dim: rgba(255,107,107,0.12);
+      --amber: #ffa94d;
+      --amber-dim: rgba(255,169,77,0.12);
+      --green: #06d6a0;
+      --green-dim: rgba(6,214,160,0.12);
+      --red: #ef476f;
+      --red-dim: rgba(239,71,111,0.12);
+
+      --text-1: #1a2332;
+      --text-2: #5f6c7b;
+      --text-3: #8b9ab0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-base);
+      color: var(--text-1);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ── Animated background orbs ── */
+    .bg-orbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      animation: orbFloat 20s ease-in-out infinite;
+    }
+    .orb-1 { width: 600px; height: 600px; background: rgba(13,217,200,0.05); top: -200px; left: -200px; animation-delay: 0s; }
+    .orb-2 { width: 500px; height: 500px; background: rgba(255,107,138,0.04); bottom: -100px; right: -100px; animation-delay: -7s; }
+    .orb-3 { width: 400px; height: 400px; background: rgba(255,179,71,0.03); top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: -14s; }
+
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -20px) scale(1.05); }
+      66% { transform: translate(-20px, 30px) scale(0.95); }
+    }
+
+    /* ── Layout ── */
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1640px;
+      margin: 0 auto;
+      padding: 36px 24px 60px;
+    }
+
+    /* ── Header ── */
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 56px;
+      animation: fadeDown 0.7s ease both;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--teal-glow);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 0%, var(--teal) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .site-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      padding: 8px 18px;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+
+    .theme-toggle {
+      width: 36px;
+      height: 36px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: var(--text-2);
+    }
+    .theme-toggle:hover { border-color: var(--border-bright); color: var(--text-1); background: var(--bg-hover); }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: blink 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; box-shadow: 0 0 6px var(--green); }
+      50% { opacity: 0.3; box-shadow: none; }
+    }
+
+    /* ── Hero ── */
+    .hero {
+      text-align: center;
+      margin-bottom: 56px;
+      animation: fadeUp 0.8s ease 0.1s both;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--teal-dim);
+      border: 1px solid rgba(13,217,200,0.2);
+      color: var(--teal);
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      background: linear-gradient(160deg, #ffffff 20%, #8b9ab0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--teal), #22d3a0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--text-2);
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    /* ── Tab Navigation ── */
+    .view-nav {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 48px;
+      animation: fadeUp 0.8s ease 0.2s both;
+    }
+
+    .view-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 26px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .view-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--teal), #22d3a0);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .view-btn:hover { border-color: var(--border-bright); color: var(--text-1); transform: translateY(-1px); }
+
+    .view-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #080c12;
+      box-shadow: var(--teal-glow);
+    }
+
+    .view-btn.active .btn-icon { color: #080c12; }
+    .btn-icon { position: relative; z-index: 1; display: flex; align-items: center; }
+    .btn-label { position: relative; z-index: 1; }
+
+    /* ── Views ── */
+    .view { display: none; }
+    .view.active { display: block; animation: fadeUp 0.5s ease both; }
+
+    /* ══════════════════════════════
+       PATIENT VIEW
+    ══════════════════════════════ */
+    .patient-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr 360px;
+      gap: 20px;
+      min-height: 780px;
+    }
+
+    /* Sidebar */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      backdrop-filter: blur(20px);
+    }
+
+    .panel-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-logo-mark {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--teal), #0a6e6a);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--teal-glow);
+    }
+
+    .panel-logo h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .profile-card {
+      background: linear-gradient(135deg, #0d1e2e 0%, #0a1a28 100%);
+      border: 1px solid rgba(13,217,200,0.15);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-card::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 180px; height: 180px;
+      background: radial-gradient(circle, rgba(13,217,200,0.1) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .profile-avatar {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--teal), #0a8f84);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #080c12;
+      margin-bottom: 12px;
+    }
+
+    .profile-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .profile-id {
+      font-size: 0.78rem;
+      color: var(--text-2);
+      margin-bottom: 14px;
+    }
+
+    .wellness-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(13,217,200,0.08);
+      border: 1px solid rgba(13,217,200,0.15);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .wellness-ring {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+
+    .wellness-label { font-size: 0.7rem; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.06em; }
+    .wellness-val { font-family: 'Orbitron', sans-serif; font-size: 1rem; font-weight: 700; color: var(--teal); }
+
+    .nav-menu { display: flex; flex-direction: column; gap: 4px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 500;
+      font-size: 0.88rem;
+      color: var(--text-2);
+    }
+
+    .nav-item:hover { background: var(--bg-hover); color: var(--text-1); }
+    .nav-item.active { background: var(--teal-dim); color: var(--teal); border: 1px solid rgba(13,217,200,0.2); }
+
+    .nav-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    .quick-actions { display: flex; flex-direction: column; gap: 8px; }
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-2);
+      text-align: left;
+    }
+
+    .action-btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-dim); transform: translateX(3px); }
+
+    .emergency-btn {
+      background: linear-gradient(135deg, rgba(239,68,68,0.15), rgba(239,68,68,0.08));
+      border: 1px solid rgba(239,68,68,0.25);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .emergency-btn:hover {
+      background: linear-gradient(135deg, rgba(239,68,68,0.25), rgba(239,68,68,0.15));
+      box-shadow: 0 0 24px rgba(239,68,68,0.2);
+    }
+
+    .emergency-btn .e-title { font-weight: 700; font-size: 0.95rem; color: #ff6b6b; margin-bottom: 4px; }
+    .emergency-btn .e-sub { font-size: 0.78rem; color: var(--text-2); }
+
+    /* Chat Area */
+    .chat-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-topbar {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(to bottom, var(--bg-elevated), transparent);
+    }
+
+    .chat-topbar-left { display: flex; align-items: center; gap: 12px; }
+
+    .ai-avatar {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--teal), #0a6e6a);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--teal-glow);
+    }
+
+    .chat-topbar h3 { font-family: 'Orbitron', sans-serif; font-size: 1.05rem; font-weight: 700; }
+    .chat-topbar .status { font-size: 0.78rem; color: var(--text-2); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+
+    .topbar-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 36px; height: 36px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: var(--text-2);
+    }
+    .icon-btn:hover { border-color: var(--border-bright); color: var(--text-1); background: var(--bg-hover); }
+
+    .chat-messages {
+      flex: 1;
+      padding: 28px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-track { background: transparent; }
+    .chat-messages::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 4px; }
+
+    .message { display: flex; gap: 12px; animation: msgIn 0.35s ease; }
+    .message.user { flex-direction: row-reverse; }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .message.ai .msg-avatar { background: linear-gradient(135deg, var(--teal), #0a6e6a); color: #080c12; }
+    .message.user .msg-avatar { background: linear-gradient(135deg, var(--coral), #c0394f); color: #fff; }
+
+    .msg-body { max-width: 68%; }
+
+    .msg-bubble {
+      padding: 14px 18px;
+      border-radius: 18px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .message.ai .msg-bubble {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-1);
+      border-top-left-radius: 4px;
+    }
+
+    .message.user .msg-bubble {
+      background: linear-gradient(135deg, var(--teal), #0a8f84);
+      color: #080c12;
+      font-weight: 500;
+      border-top-right-radius: 4px;
+    }
+
+    .msg-time { font-size: 0.72rem; color: var(--text-3); margin-top: 5px; padding: 0 4px; }
+    .message.user .msg-time { text-align: right; }
+
+    .sentiment-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-top: 7px;
+      background: var(--green-dim);
+      border: 1px solid rgba(34,211,160,0.2);
+      color: var(--green);
+    }
+
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .typing-bubble {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      border-top-left-radius: 4px;
+      padding: 14px 18px;
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .typing-dot {
+      width: 6px; height: 6px;
+      background: var(--text-3);
+      border-radius: 50%;
+      animation: typingBounce 1.2s ease-in-out infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); background: var(--text-3); }
+      30% { transform: translateY(-5px); background: var(--teal); }
+    }
+
+    .chat-input-zone {
+      padding: 20px 28px;
+      border-top: 1px solid var(--border);
+      background: linear-gradient(to top, var(--bg-elevated), transparent);
+    }
+
+    .connect-btn {
+      width: 100%;
+      background: var(--teal);
+      border: none;
+      border-radius: 100px;
+      padding: 14px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #080c12;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 16px;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .connect-btn:hover { background: #0bb9aa; box-shadow: var(--teal-glow); }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 6px 6px 6px 20px;
+      transition: border-color 0.2s ease;
+    }
+
+    .input-row:focus-within {
+      border-color: rgba(13,217,200,0.4);
+      box-shadow: 0 0 0 3px rgba(13,217,200,0.06);
+    }
+
+    .chat-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text-1);
+      padding: 10px 0;
+    }
+
+    .chat-input::placeholder { color: var(--text-3); }
+
+    .send-btn {
+      width: 38px; height: 38px;
+      background: var(--teal);
+      border: none;
+      border-radius: 100px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #080c12;
+      flex-shrink: 0;
+    }
+    .send-btn:hover { background: #0bb9aa; box-shadow: var(--teal-glow); }
+
+    .input-mini-btns { display: flex; gap: 4px; flex-shrink: 0; }
+    .mini-btn {
+      width: 34px; height: 34px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: var(--text-3);
+      transition: all 0.2s ease;
+    }
+    .mini-btn:hover { color: var(--text-2); background: var(--bg-hover); }
+
+    /* Right Panel - Insights */
+    .insights-panel { display: flex; flex-direction: column; gap: 16px; }
+
+    .insight-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      transition: border-color 0.2s ease;
+    }
+    .insight-card:hover { border-color: var(--border-bright); }
+
+    .card-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-3);
+      margin-bottom: 14px;
+    }
+
+    .mood-track { display: flex; align-items: flex-end; gap: 5px; height: 56px; margin-bottom: 10px; }
+    .mood-bar {
+      flex: 1;
+      background: var(--bg-elevated);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    .mood-bar:hover { transform: scaleX(1.1); }
+    .mood-bar-fill {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      border-radius: 4px;
+      transition: height 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .mood-days { display: flex; gap: 5px; }
+    .mood-day { flex: 1; text-align: center; font-size: 0.65rem; color: var(--text-3); }
+
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .metric-tile {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      transition: all 0.2s ease;
+    }
+    .metric-tile:hover { border-color: var(--border-bright); transform: translateY(-1px); }
+    .metric-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+    .metric-val { font-family: 'Orbitron', sans-serif; font-size: 1.4rem; font-weight: 800; margin-bottom: 2px; }
+    .metric-name { font-size: 0.72rem; color: var(--text-3); }
+    .metric-delta { font-size: 0.72rem; font-weight: 600; margin-top: 4px; }
+    .delta-up { color: var(--green); }
+    .delta-dn { color: var(--coral); }
+
+    .goal-list { display: flex; flex-direction: column; gap: 10px; }
+    .goal-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      background: var(--bg-elevated);
+      border-radius: 10px;
+      border-left: 2px solid var(--teal);
+      transition: all 0.2s ease;
+    }
+    .goal-item:hover { background: var(--bg-hover); }
+    .goal-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--teal-dim); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .goal-info { flex: 1; min-width: 0; }
+    .goal-title { font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .progress-rail { height: 4px; background: var(--bg-card); border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 4px; transition: width 1s ease 0.5s; }
+    .goal-pct { font-size: 0.72rem; font-weight: 700; color: var(--teal); flex-shrink: 0; }
+
+    /* ══════════════════════════════
+       CLINICIAN VIEW
+    ══════════════════════════════ */
+    .clinician-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 20px;
+      min-height: 860px;
+    }
+
+    .clini-sidebar .nav-item.active { background: var(--coral-dim); color: var(--coral); border-color: rgba(255,107,138,0.2); }
+    .clini-sidebar .nav-item:hover { background: var(--bg-hover); }
+
+    .dash-main { display: flex; flex-direction: column; gap: 20px; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+    .stat-card:hover { border-color: var(--border-bright); transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+
+    .stat-card.patients::before { background: linear-gradient(90deg, var(--teal), #22d3a0); }
+    .stat-card.alerts::before { background: linear-gradient(90deg, var(--red), var(--coral)); }
+    .stat-card.sessions::before { background: linear-gradient(90deg, var(--amber), #ffd580); }
+    .stat-card.improve::before { background: linear-gradient(90deg, var(--green), #22d3a0); }
+
+    .stat-card-glow {
+      position: absolute;
+      top: -20px; right: -20px;
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      filter: blur(40px);
+      opacity: 0.15;
+    }
+    .stat-card.patients .stat-card-glow { background: var(--teal); }
+    .stat-card.alerts .stat-card-glow { background: var(--red); }
+    .stat-card.sessions .stat-card-glow { background: var(--amber); }
+    .stat-card.improve .stat-card-glow { background: var(--green); }
+
+    .stat-icon {
+      width: 42px; height: 42px;
+      border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 14px;
+    }
+    .stat-card.patients .stat-icon { background: var(--teal-dim); }
+    .stat-card.alerts .stat-icon { background: var(--red-dim); }
+    .stat-card.sessions .stat-icon { background: var(--amber-dim); }
+    .stat-card.improve .stat-icon { background: var(--green-dim); }
+
+    .stat-label { font-size: 0.78rem; color: var(--text-2); margin-bottom: 6px; }
+    .stat-number { font-family: 'Orbitron', sans-serif; font-size: 2rem; font-weight: 800; line-height: 1; margin-bottom: 8px; }
+    .stat-trend { font-size: 0.78rem; display: flex; align-items: center; gap: 5px; color: var(--text-2); }
+
+    .dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+    .patient-table {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .table-title { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 700; }
+
+    .filter-tabs { display: flex; gap: 6px; }
+    .ftab {
+      padding: 7px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-2);
+    }
+    .ftab:hover { color: var(--text-1); border-color: var(--border-bright); }
+    .ftab.active { background: var(--bg-hover); color: var(--text-1); border-color: var(--border-bright); }
+
+    .patient-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .patient-row:hover { border-color: var(--teal); background: var(--bg-elevated); transform: translateX(3px); }
+    .patient-row.critical { border-left: 3px solid var(--red); background: rgba(239,68,68,0.03); }
+    .patient-row.warning { border-left: 3px solid var(--amber); background: rgba(255,179,71,0.03); }
+    .patient-row.stable { border-left: 3px solid var(--green); }
+
+    .p-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .p-info { flex: 1; min-width: 0; }
+    .p-name { font-weight: 600; font-size: 0.9rem; margin-bottom: 3px; }
+    .p-meta { font-size: 0.76rem; color: var(--text-2); display: flex; gap: 10px; }
+
+    .risk-chip {
+      padding: 5px 12px;
+      border-radius: 100px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+    .risk-chip.high { background: var(--red-dim); color: #ff6b6b; border: 1px solid rgba(239,68,68,0.2); }
+    .risk-chip.med { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,179,71,0.2); }
+    .risk-chip.low { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,211,160,0.2); }
+
+    .mini-progress { width: 60px; }
+    .mini-rail { height: 4px; background: var(--bg-elevated); border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
+    .mini-fill { height: 100%; border-radius: 4px; }
+    .mini-pct { font-size: 0.7rem; color: var(--text-2); text-align: right; }
+
+    /* Alerts Panel */
+    .alerts-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .alert-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .alert-item:hover { border-color: var(--border-bright); }
+    .alert-item.urgent { border-left: 3px solid var(--red); background: rgba(239,68,68,0.05); }
+    .alert-item.moderate { border-left: 3px solid var(--amber); }
+
+    .alert-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .alert-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .alert-dot.urgent { background: var(--red); box-shadow: 0 0 8px var(--red); animation: blink 1.5s ease-in-out infinite; }
+    .alert-dot.moderate { background: var(--amber); }
+    .alert-name { font-weight: 600; font-size: 0.85rem; flex: 1; }
+    .alert-time { font-size: 0.72rem; color: var(--text-3); }
+    .alert-msg { font-size: 0.8rem; color: var(--text-2); line-height: 1.4; }
+    .alert-badge { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 0.7rem; font-weight: 700; margin-top: 8px; }
+    .alert-badge.crisis { background: var(--red-dim); color: #ff6b6b; border: 1px solid rgba(239,68,68,0.2); }
+    .alert-badge.mood { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,179,71,0.2); }
+
+    /* ══════════════════════════════
+       MOBILE VIEW
+    ══════════════════════════════ */
+    .mobile-showcase {
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    .phone-cap { font-size: 0.8rem; font-weight: 600; color: var(--text-3); text-align: center; text-transform: uppercase; letter-spacing: 0.1em; }
+
+    .phone {
+      width: 300px;
+      background: #0a0d14;
+      border-radius: 44px;
+      padding: 14px;
+      border: 2px solid rgba(255,255,255,0.08);
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+      position: relative;
+      animation: phoneFloat 6s ease-in-out infinite;
+    }
+    .phone:nth-child(odd) { animation-delay: -3s; }
+
+    @keyframes phoneFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .phone-notch {
+      width: 100px; height: 28px;
+      background: #050709;
+      border-radius: 0 0 18px 18px;
+      margin: 0 auto 12px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .phone-notch::after {
+      content: '';
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: rgba(13,217,200,0.3);
+      box-shadow: 0 0 8px var(--teal);
+    }
+
+    .phone-screen {
+      background: var(--bg-surface);
+      border-radius: 32px;
+      min-height: 580px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-header {
+      background: var(--bg-card);
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .phone-title { font-family: 'Orbitron', sans-serif; font-size: 1rem; font-weight: 700; }
+    .phone-sub { font-size: 0.72rem; color: var(--text-2); margin-top: 2px; }
+
+    .phone-body { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+
+    .m-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .m-card-title { font-size: 0.8rem; font-weight: 700; margin-bottom: 10px; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .m-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .m-stat-item { text-align: center; }
+    .m-stat-num { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 800; }
+    .m-stat-lbl { font-size: 0.65rem; color: var(--text-3); margin-top: 2px; }
+
+    .m-alert-card {
+      background: linear-gradient(135deg, rgba(239,68,68,0.08), rgba(239,68,68,0.04));
+      border: 1px solid rgba(239,68,68,0.2);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .m-alert-icon { width: 38px; height: 38px; background: var(--red-dim); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .m-alert-text { font-weight: 700; font-size: 0.88rem; color: #ff6b6b; }
+    .m-alert-sub { font-size: 0.72rem; color: var(--text-2); margin-top: 2px; }
+
+    .m-quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .m-quick-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .m-quick-item:hover { border-color: var(--teal); background: var(--teal-dim); }
+    .m-quick-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; }
+    .m-quick-lbl { font-size: 0.62rem; color: var(--text-2); font-weight: 600; }
+
+    .m-patient-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background: var(--bg-elevated);
+      border-radius: 10px;
+      border-left: 3px solid;
+      margin-bottom: 8px;
+    }
+    .m-p-av { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.72rem; flex-shrink: 0; }
+    .m-p-name { font-weight: 700; font-size: 0.82rem; }
+    .m-p-sub { font-size: 0.68rem; color: var(--text-3); margin-top: 1px; }
+
+    /* ══════════════════════════════
+       Animations
+    ══════════════════════════════ */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* SVG icons inline */
+    svg { display: block; }
+  </style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="shell">
+
+  <!-- ── Header ── -->
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <path d="M11 2C6.03 2 2 6.03 2 11s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 2a7 7 0 110 14A7 7 0 0111 4zm-1 3v5l4 2.5-.75 1.23L9 13V7h1z" fill="#080c12"/>
+          <circle cx="15" cy="7" r="3" fill="#080c12" opacity="0.4"/>
+        </svg>
+      </div>
+      <span class="brand-name">PsychAI</span>
+    </div>
+    <div class="site-badge">
+      <div class="live-dot"></div>
+      Platform Demo · All Views Live
+    </div>
+    <button class="theme-toggle" title="Toggle Theme">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.414 1.414M11.536 11.536l1.414 1.414M3.05 12.95l1.414-1.414M11.536 4.464l1.414-1.414" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- ── Hero ── -->
+  <div class="hero">
+    <div class="hero-eyebrow">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="4"/></svg>
+      Mental Health Intelligence
+    </div>
+    <h1>AI Powered Mental Wellness Platform</h1>
+  </div>
+
+  <!-- ── Feature Pages Navigation Cards ── -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:36px;animation:fadeUp 0.8s ease 0.15s both;">
+    <a href="mood-tracker.html" style="text-decoration:none;display:flex;flex-direction:column;gap:14px;background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:22px 24px;cursor:pointer;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);position:relative;overflow:hidden;" onmouseover="this.style.borderColor='rgba(167,139,250,0.4)';this.style.transform='translateY(-3px)';this.style.boxShadow='0 12px 40px rgba(167,139,250,0.12)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)';this.style.boxShadow='none'">
+      <div style="width:44px;height:44px;border-radius:12px;background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,0.2);display:flex;align-items:center;justify-content:center;font-size:1.4rem;">😊</div>
+      <div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:0.85rem;font-weight:800;color:var(--text-1);margin-bottom:5px;">Mood Tracker</div>
+        <div style="font-size:0.78rem;color:var(--text-2);line-height:1.5;">Log daily emotions, track patterns and get AI-powered mood insights</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;font-weight:700;color:#a78bfa;">Open →</div>
+    </a>
+    <a href="mindfulness.html" style="text-decoration:none;display:flex;flex-direction:column;gap:14px;background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:22px 24px;cursor:pointer;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);position:relative;overflow:hidden;" onmouseover="this.style.borderColor='rgba(129,140,248,0.4)';this.style.transform='translateY(-3px)';this.style.boxShadow='0 12px 40px rgba(129,140,248,0.12)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)';this.style.boxShadow='none'">
+      <div style="width:44px;height:44px;border-radius:12px;background:rgba(129,140,248,0.12);border:1px solid rgba(129,140,248,0.2);display:flex;align-items:center;justify-content:center;font-size:1.4rem;">🧘</div>
+      <div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:0.85rem;font-weight:800;color:var(--text-1);margin-bottom:5px;">Mindfulness</div>
+        <div style="font-size:0.78rem;color:var(--text-2);line-height:1.5;">Guided breathing, meditations and mindfulness exercises for calm</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;font-weight:700;color:#818cf8;">Open →</div>
+    </a>
+    <a href="session-notes.html" style="text-decoration:none;display:flex;flex-direction:column;gap:14px;background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:22px 24px;cursor:pointer;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);position:relative;overflow:hidden;" onmouseover="this.style.borderColor='rgba(56,189,248,0.4)';this.style.transform='translateY(-3px)';this.style.boxShadow='0 12px 40px rgba(56,189,248,0.12)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)';this.style.boxShadow='none'">
+      <div style="width:44px;height:44px;border-radius:12px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.2);display:flex;align-items:center;justify-content:center;font-size:1.4rem;">📝</div>
+      <div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:0.85rem;font-weight:800;color:var(--text-1);margin-bottom:5px;">Session Notes</div>
+        <div style="font-size:0.78rem;color:var(--text-2);line-height:1.5;">SOAP-format clinical documentation, goals and treatment tracking</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;font-weight:700;color:#38bdf8;">Open →</div>
+    </a>
+    <a href="analytics.html" style="text-decoration:none;display:flex;flex-direction:column;gap:14px;background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:22px 24px;cursor:pointer;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);position:relative;overflow:hidden;" onmouseover="this.style.borderColor='rgba(34,211,160,0.4)';this.style.transform='translateY(-3px)';this.style.boxShadow='0 12px 40px rgba(34,211,160,0.12)'" onmouseout="this.style.borderColor='var(--border)';this.style.transform='translateY(0)';this.style.boxShadow='none'">
+      <div style="width:44px;height:44px;border-radius:12px;background:rgba(34,211,160,0.12);border:1px solid rgba(34,211,160,0.2);display:flex;align-items:center;justify-content:center;font-size:1.4rem;">📊</div>
+      <div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:0.85rem;font-weight:800;color:var(--text-1);margin-bottom:5px;">Analytics</div>
+        <div style="font-size:0.78rem;color:var(--text-2);line-height:1.5;">Deep mental health insights, trends, clinical scores and AI analysis</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;font-weight:700;color:var(--green);">Open →</div>
+    </a>
+  </div>
+
+  <!-- ── Tabs ── -->
+  <nav class="view-nav">
+    <button class="view-btn active" data-view="patient">
+      <span class="btn-icon">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M3 14c0-2.76 2.24-5 5-5s5 2.24 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </span>
+      <span class="btn-label">Patient View</span>
+    </button>
+    <button class="view-btn" data-view="clinician">
+      <span class="btn-icon">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6M8 5v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </span>
+      <span class="btn-label">Clinician Dashboard</span>
+    </button>
+    <button class="view-btn" data-view="mobile">
+      <span class="btn-icon">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="4" y="1" width="8" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="12.5" r="0.8" fill="currentColor"/></svg>
+      </span>
+      <span class="btn-label">Mobile Apps</span>
+    </button>
+  </nav>
+
+  <!-- ══════════════════════════════════════════
+       PATIENT VIEW
+  ══════════════════════════════════════════ -->
+  <div id="patient-view" class="view active">
+    <div class="patient-layout">
+
+      <!-- Left Sidebar -->
+      <div class="panel">
+        <div class="panel-logo">
+          <div class="panel-logo-mark">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 3C6.13 3 3 6.13 3 10s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7zm0 2a5 5 0 110 10A5 5 0 0110 5zm-1 2v4l3.5 2-.65 1.07L8 12V7h1z" fill="#0dd9c8"/></svg>
+          </div>
+          <h3>PsychAI</h3>
+        </div>
+
+        <div class="profile-card">
+          <div class="profile-avatar">SS</div>
+          <div class="profile-name">Shresth Singh</div>
+          <div class="profile-id">Patient ID · #PSY-2847</div>
+          <div class="wellness-pill">
+            <svg class="wellness-ring" viewBox="0 0 40 40">
+              <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
+              <circle cx="20" cy="20" r="16" fill="none" stroke="#0dd9c8" stroke-width="3"
+                stroke-dasharray="75 25" stroke-dashoffset="25" stroke-linecap="round"
+                style="transform-origin:center;transform:rotate(-90deg)"/>
+              <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="9" font-weight="700" fill="#0dd9c8">75</text>
+            </svg>
+            <div>
+              <div class="wellness-label">Wellness Score</div>
+              <div class="wellness-val">Good Progress</div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="nav-menu">
+          <div class="nav-item active">
+            <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 9l6-6 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 7v8h3v-4h2v4h3V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            Dashboard
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 15V7l6-4 6 4v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="7" y="10" width="4" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/></svg></div>
+            AI Therapy Chat
+          </div>
+          <a class="nav-item" href="mood-tracker.html" style="text-decoration:none;color:inherit;">
+            <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 12V5a2 2 0 012-2h10a2 2 0 012 2v7" stroke="currentColor" stroke-width="1.5"/><path d="M2 12h14M6 16h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+            Mood Tracker
+          </a>
+          <a class="nav-item" href="mindfulness.html" style="text-decoration:none;color:inherit;">
+            <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M9 6v4M9 12h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+            Mindfulness
+          </a>
+          <a class="nav-item" href="session-notes.html" style="text-decoration:none;color:inherit;">
+            <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6 7h6M6 10h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+            Session Notes
+          </a>
+          <a class="nav-item" href="analytics.html" style="text-decoration:none;color:inherit;">
+            <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 3h12v3H3zM3 9h7v6H3zM13 9h2v6h-2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+            Analytics
+          </a>
+        </nav>
+
+        <div class="quick-actions">
+          <div style="font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-3);margin-bottom:4px;">Quick Actions</div>
+          <button class="action-btn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1C4.14 1 1 4.14 1 8s3.14 7 7 7 7-3.14 7-7-3.14-7-7-7zm0 3v4l2.5 1.5-.65 1.07L7 11V4h1z" stroke="currentColor" stroke-width="1.2"/></svg>
+            Schedule Session
+          </button>
+          <button class="action-btn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 10V4a2 2 0 012-2h8a2 2 0 012 2v6l-3 3H4a2 2 0 01-2-2z" stroke="currentColor" stroke-width="1.2"/><path d="M6 6h4M6 9h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            Start Journal
+          </button>
+          <button class="action-btn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5 3a3 3 0 100 6 3 3 0 000-6zm0 8c-3.31 0-4 1.5-4 1.5V14h8v-1.5S9 11 5 11zm6-5v6M9 8h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Contact Therapist
+          </button>
+        </div>
+
+        <div class="emergency-btn">
+          <div class="e-title">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" style="display:inline;margin-right:5px;vertical-align:middle"><path d="M7 1L1 12h12L7 1zm0 2.5l4.6 7.5H2.4L7 3.5zm-.5 3v3h1v-3h-1zm0 4v1h1v-1h-1z"/></svg>
+            Crisis Support
+          </div>
+          <div class="e-sub">24/7 immediate assistance</div>
+        </div>
+      </div>
+
+      <!-- Chat Area -->
+      <div class="chat-panel">
+        <div class="chat-topbar">
+          <div class="chat-topbar-left">
+            <div class="ai-avatar">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="8" r="3" fill="#080c12"/><path d="M4 16c0-2.2 2.7-4 6-4s6 1.8 6 4" stroke="#080c12" stroke-width="1.5" stroke-linecap="round"/><circle cx="15" cy="4" r="2" fill="#080c12" opacity="0.5"/></svg>
+            </div>
+            <div>
+              <h3>Kagi — AI Therapist</h3>
+              <div class="status"><div class="live-dot"></div> Active · Secure Session</div>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <div class="icon-btn" title="Voice">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="1" width="6" height="9" rx="3" stroke="currentColor" stroke-width="1.4"/><path d="M2 8s0 6 6 6 6-6 6-6M8 14v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+            <div class="icon-btn" title="Video">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="4" width="10" height="8" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M11 7l4-2v6l-4-2v-2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="icon-btn" title="Info">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M8 7v5M8 5h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="message ai">
+            <div class="msg-avatar">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="2.5" fill="currentColor"/><path d="M3 13c0-2 2.2-3.5 5-3.5s5 1.5 5 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            </div>
+            <div class="msg-body">
+              <div class="msg-bubble">Hello Shresth! I'm glad you're here today. How are you feeling as we start this session? I noticed your sleep scores improved this week — that's wonderful progress! 🌟</div>
+              <div class="msg-time">Kagi · 2:30 PM</div>
+              <div class="sentiment-chip">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><path d="M5 1C2.8 1 1 2.8 1 5s1.8 4 4 4 4-1.8 4-4-1.8-4-4-4zm1.5 5.5C6 7 5.5 7.5 5 7.5S4 7 3.5 6.5M3.5 4h.01M6.5 4h.01"/></svg>
+                Positive Tone · Supportive
+              </div>
+            </div>
+          </div>
+
+          <div class="message user">
+            <div class="msg-avatar" style="background:linear-gradient(135deg,#ff6b8a,#c0394f);color:#fff;font-size:0.72rem;font-weight:700;">SS</div>
+            <div class="msg-body">
+              <div class="msg-bubble">Thank you Kagi! I have been feeling a bit better. The breathing exercises you suggested actually helped during my anxiety episode yesterday.</div>
+              <div class="msg-time" style="text-align:right">2:31 PM</div>
+            </div>
+          </div>
+
+          <div class="message ai">
+            <div class="msg-avatar">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="2.5" fill="currentColor"/><path d="M3 13c0-2 2.2-3.5 5-3.5s5 1.5 5 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            </div>
+            <div class="msg-body">
+              <div class="msg-bubble">That's incredible to hear! Using the 4-7-8 breathing technique during an anxiety episode shows real self-awareness and growth. I've updated your progress journal — you're maintaining a 12-day consistency streak! 🎯<br><br>Let's explore what triggered yesterday's episode. Can you walk me through what was happening beforehand?</div>
+              <div class="msg-time">Kagi · 2:32 PM</div>
+              <div class="sentiment-chip">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><path d="M5 1a4 4 0 100 8A4 4 0 005 1zm0 1.5a2.5 2.5 0 110 5 2.5 2.5 0 010-5z"/></svg>
+                Empathetic · Growth-Focused
+              </div>
+            </div>
+          </div>
+
+          <div class="message user">
+            <div class="msg-avatar" style="background:linear-gradient(135deg,#ff6b8a,#c0394f);color:#fff;font-size:0.72rem;font-weight:700;">SS</div>
+            <div class="msg-body">
+              <div class="msg-bubble">I had a stressful work presentation. The pressure just built up suddenly. But this time I managed it without spiraling!</div>
+              <div class="msg-time" style="text-align:right">2:34 PM</div>
+            </div>
+          </div>
+
+          <div class="typing-indicator">
+            <div class="msg-avatar" style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--teal),#0a6e6a);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="2.5" fill="#080c12"/><path d="M3 13c0-2 2.2-3.5 5-3.5s5 1.5 5 3.5" stroke="#080c12" stroke-width="1.3" stroke-linecap="round"/></svg>
+            </div>
+            <div class="typing-bubble">
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-zone">
+          <button class="connect-btn">Connect with AI Therapy Chatbot</button>
+          <div class="input-row">
+            <div class="input-mini-btns">
+              <button class="mini-btn" title="Attach">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13 7l-5 5a3.5 3.5 0 01-5-5l5-5a2 2 0 013 3L6 10a1 1 0 01-1.5-1.5L9 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <input class="chat-input" type="text" placeholder="Share how you're feeling...">
+            <div class="input-mini-btns">
+              <button class="mini-btn" title="Voice">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="1" width="6" height="9" rx="3" stroke="currentColor" stroke-width="1.3"/><path d="M2 8s0 6 6 6 6-6 6-6M8 14v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <button class="send-btn">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M14 2L7.5 8.5M14 2l-4.5 12-2-5.5L2 6.5l12-4.5z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Insights -->
+      <div class="insights-panel">
+
+        <div class="insight-card">
+          <div class="card-label">7-Day Mood</div>
+          <div class="mood-track">
+            <div class="mood-bar" style="height:100%"><div class="mood-bar-fill" style="height:55%;background:linear-gradient(to top,#0dd9c8,rgba(13,217,200,0.3))"></div></div>
+            <div class="mood-bar" style="height:100%"><div class="mood-bar-fill" style="height:40%;background:linear-gradient(to top,#ff6b8a,rgba(255,107,138,0.3))"></div></div>
+            <div class="mood-bar" style="height:100%"><div class="mood-bar-fill" style="height:65%;background:linear-gradient(to top,#0dd9c8,rgba(13,217,200,0.3))"></div></div>
+            <div class="mood-bar" style="height:100%"><div class="mood-bar-fill" style="height:70%;background:linear-gradient(to top,#22d3a0,rgba(34,211,160,0.3))"></div></div>
+            <div class="mood-bar" style="height:100%"><div class="mood-bar-fill" style="height:45%;background:linear-gradient(to top,#ffb347,rgba(255,179,71,0.3))"></div></div>
+            <div class="mood-bar" style="height:100%"><div class="mood-bar-fill" style="height:75%;background:linear-gradient(to top,#22d3a0,rgba(34,211,160,0.3))"></div></div>
+            <div class="mood-bar" style="height:100%"><div class="mood-bar-fill" style="height:80%;background:linear-gradient(to top,#0dd9c8,rgba(13,217,200,0.3))"></div></div>
+          </div>
+          <div class="mood-days">
+            <div class="mood-day">M</div><div class="mood-day">T</div><div class="mood-day">W</div>
+            <div class="mood-day">T</div><div class="mood-day">F</div><div class="mood-day">S</div><div class="mood-day">S</div>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <div class="card-label">Key Metrics</div>
+          <div class="metrics-grid">
+            <div class="metric-tile">
+              <div class="metric-icon" style="background:var(--green-dim)">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 10l4-4 3 3 5-6" stroke="#22d3a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="metric-val" style="color:var(--green)">75%</div>
+              <div class="metric-name">Wellness</div>
+              <div class="metric-delta delta-up">↑ +8% this week</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-icon" style="background:var(--teal-dim)">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v4m0 4v4M2 8h4m4 0h4" stroke="#0dd9c8" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <div class="metric-val" style="color:var(--teal)">12</div>
+              <div class="metric-name">Day Streak</div>
+              <div class="metric-delta delta-up">↑ Personal best</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-icon" style="background:var(--amber-dim)">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2l1.5 3.5H13l-2.8 2 1 3.5L8 9.5l-3.2 1.5 1-3.5L3 5.5h3.5z" stroke="#ffb347" stroke-width="1.3" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="metric-val" style="color:var(--amber)">5/7</div>
+              <div class="metric-name">Goals Met</div>
+              <div class="metric-delta delta-up">↑ +1 from last wk</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-icon" style="background:rgba(255,107,138,0.1)">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8h2l2-5 3 9 2-4 1 2h2" stroke="#ff6b8a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="metric-val" style="color:var(--coral)">6.8h</div>
+              <div class="metric-name">Sleep Avg</div>
+              <div class="metric-delta delta-dn">↓ -20m vs target</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="insight-card">
+          <div class="card-label">Active Goals</div>
+          <div class="goal-list">
+            <div class="goal-item">
+              <div class="goal-icon">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v4m0 6v4M1 8h4m6 0h4" stroke="#0dd9c8" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <div class="goal-info">
+                <div class="goal-title">Daily Meditation</div>
+                <div class="progress-rail"><div class="progress-fill" style="width:83%;background:linear-gradient(90deg,var(--teal),#22d3a0)"></div></div>
+              </div>
+              <div class="goal-pct">83%</div>
+            </div>
+            <div class="goal-item" style="border-left-color:var(--amber)">
+              <div class="goal-icon" style="background:var(--amber-dim)">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2l1.5 3.5H13l-2.8 2 1 3.5L8 9.5l-3.2 1.5 1-3.5L3 5.5h3.5z" stroke="#ffb347" stroke-width="1.3" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="goal-info">
+                <div class="goal-title">Sleep Consistency</div>
+                <div class="progress-rail"><div class="progress-fill" style="width:67%;background:linear-gradient(90deg,var(--amber),#ffd580)"></div></div>
+              </div>
+              <div class="goal-pct" style="color:var(--amber)">67%</div>
+            </div>
+            <div class="goal-item" style="border-left-color:var(--green)">
+              <div class="goal-icon" style="background:var(--green-dim)">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 10l4-4 3 3 5-6" stroke="#22d3a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="goal-info">
+                <div class="goal-title">CBT Exercises</div>
+                <div class="progress-rail"><div class="progress-fill" style="width:92%;background:linear-gradient(90deg,var(--green),#0dd9c8)"></div></div>
+              </div>
+              <div class="goal-pct" style="color:var(--green)">92%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="insight-card" style="background:linear-gradient(135deg,rgba(13,217,200,0.06),rgba(34,211,160,0.03));border-color:rgba(13,217,200,0.15)">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <div style="width:36px;height:36px;background:var(--teal-dim);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2C5.13 2 2 5.13 2 9s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7zm0 2a5 5 0 110 10A5 5 0 019 4zm-.5 3v3l2.5 1.5-.65 1.07L8 11V7h.5z" fill="#0dd9c8"/></svg>
+            </div>
+            <div style="font-size:0.85rem;font-weight:700">Next Session</div>
+          </div>
+          <div style="font-size:0.78rem;color:var(--text-2)">Wednesday, Feb 12</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--teal);margin:4px 0">3:00 PM IST</div>
+          <div style="font-size:0.75rem;color:var(--text-3)">Dr. Kashish Thareja · 50 min</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       CLINICIAN VIEW
+  ══════════════════════════════════════════ -->
+  <div id="clinician-view" class="view">
+    <div class="clinician-layout">
+
+      <!-- Clinician Sidebar -->
+      <div class="panel clini-sidebar">
+        <div class="panel-logo">
+          <div class="panel-logo-mark" style="background:linear-gradient(135deg,var(--coral),#c0394f);box-shadow:0 0 20px rgba(255,107,138,0.2)">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="16" height="16" rx="4" stroke="#fff" stroke-width="1.5"/><path d="M7 10h6M10 7v6" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div>
+            <h3>Clinical</h3>
+            <div style="font-size:0.7rem;color:var(--text-3)">Dashboard</div>
+          </div>
+        </div>
+
+        <div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+            <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--coral),#c0394f);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:#fff;flex-shrink:0">KT</div>
+            <div>
+              <div style="font-weight:700;font-size:0.9rem">Dr. Kashish</div>
+              <div style="font-size:0.72rem;color:var(--text-3)">Clinical Psychologist</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <div style="flex:1;background:var(--bg-card);border-radius:8px;padding:8px;text-align:center">
+              <div style="font-family:'Orbitron',sans-serif;font-size:1.2rem;font-weight:800;color:var(--teal)">28</div>
+              <div style="font-size:0.65rem;color:var(--text-3)">Patients</div>
+            </div>
+            <div style="flex:1;background:var(--bg-card);border-radius:8px;padding:8px;text-align:center">
+              <div style="font-family:'Orbitron',sans-serif;font-size:1.2rem;font-weight:800;color:var(--amber)">3</div>
+              <div style="font-size:0.65rem;color:var(--text-3)">Alerts</div>
+            </div>
+            <div style="flex:1;background:var(--bg-card);border-radius:8px;padding:8px;text-align:center">
+              <div style="font-family:'Orbitron',sans-serif;font-size:1.2rem;font-weight:800;color:var(--green)">5</div>
+              <div style="font-size:0.65rem;color:var(--text-3)">Today</div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="nav-menu">
+          <div class="nav-item active" style="background:var(--coral-dim);color:var(--coral);border:1px solid rgba(255,107,138,0.2)">
+            <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="14" height="14" rx="3" stroke="currentColor" stroke-width="1.4"/><path d="M5 9h8M5 6h8M5 12h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+            Overview
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="7" cy="7" r="4" stroke="currentColor" stroke-width="1.4"/><path d="M9.5 5a3 3 0 110 4M15 15l-3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+            Patient Search
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2a7 7 0 100 14A7 7 0 009 2zm0 3v4l3 1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            Schedule
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 16V6l6-4 6 4v10M7 10h4v6H7z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+            Crisis Alerts
+            <span style="margin-left:auto;background:var(--red-dim);color:#ff6b6b;font-size:0.68rem;font-weight:700;padding:2px 7px;border-radius:100px;border:1px solid rgba(239,68,68,0.2)">3</span>
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 3h12v3H3zM3 9h7v6H3zM13 9h2v6h-2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+            Reports & AI
+          </div>
+          <div class="nav-item">
+            <div class="nav-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M9 6v3l2 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            Settings
+          </div>
+        </nav>
+      </div>
+
+      <!-- Clinician Main -->
+      <div class="dash-main">
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+          <div class="stat-card patients">
+            <div class="stat-card-glow"></div>
+            <div class="stat-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="8" cy="7" r="3" stroke="#0dd9c8" stroke-width="1.5"/><path d="M2 18c0-3.31 2.69-6 6-6s6 2.69 6 6" stroke="#0dd9c8" stroke-width="1.5" stroke-linecap="round"/><circle cx="16" cy="7" r="2" stroke="#22d3a0" stroke-width="1.5"/><path d="M16 13c1.65.3 3 1.5 3 4" stroke="#22d3a0" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="stat-label">Active Patients</div>
+            <div class="stat-number" style="color:var(--teal)">28</div>
+            <div class="stat-trend"><span style="color:var(--green)">↑ +3</span> this month</div>
+          </div>
+          <div class="stat-card alerts">
+            <div class="stat-card-glow"></div>
+            <div class="stat-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 3L3 18h16L11 3zm0 4v6M11 16h.01" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="stat-label">Active Alerts</div>
+            <div class="stat-number" style="color:#ff6b6b">3</div>
+            <div class="stat-trend"><span style="color:var(--red)">↑ 2 urgent</span> now</div>
+          </div>
+          <div class="stat-card sessions">
+            <div class="stat-card-glow"></div>
+            <div class="stat-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="5" width="16" height="14" rx="2" stroke="#ffb347" stroke-width="1.5"/><path d="M3 9h16M8 5V3M14 5V3" stroke="#ffb347" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="stat-label">Today's Sessions</div>
+            <div class="stat-number" style="color:var(--amber)">5</div>
+            <div class="stat-trend">Next in <span style="color:var(--amber)">45 min</span></div>
+          </div>
+          <div class="stat-card improve">
+            <div class="stat-card-glow"></div>
+            <div class="stat-icon">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 15l5-5 4 4 7-8" stroke="#22d3a0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="stat-label">Avg Improvement</div>
+            <div class="stat-number" style="color:var(--green)">68%</div>
+            <div class="stat-trend"><span style="color:var(--green)">↑ +5%</span> vs last month</div>
+          </div>
+        </div>
+
+        <!-- Patient List + Alerts -->
+        <div class="dash-grid">
+          <div class="patient-table">
+            <div class="table-header">
+              <div class="table-title">Patient Monitor</div>
+              <div class="filter-tabs">
+                <button class="ftab active">All</button>
+                <button class="ftab">At Risk</button>
+                <button class="ftab">Stable</button>
+              </div>
+            </div>
+
+            <div class="patient-row critical">
+              <div class="p-avatar" style="background:linear-gradient(135deg,#ff6b8a,#c0394f);color:#fff">SS</div>
+              <div class="p-info">
+                <div class="p-name">Shresth Singh</div>
+                <div class="p-meta"><span>GAD · 24y</span><span>Crisis alert 45m ago</span></div>
+              </div>
+              <div class="mini-progress">
+                <div class="mini-rail"><div class="mini-fill" style="width:72%;background:var(--teal)"></div></div>
+                <div class="mini-pct">72%</div>
+              </div>
+              <div class="risk-chip high">High</div>
+            </div>
+
+            <div class="patient-row warning">
+              <div class="p-avatar" style="background:linear-gradient(135deg,#0dd9c8,#0a6e6a);color:#080c12">AK</div>
+              <div class="p-info">
+                <div class="p-name">Aisha Tiwari</div>
+                <div class="p-meta"><span>MDD · 31y</span><span>Mood decline detected</span></div>
+              </div>
+              <div class="mini-progress">
+                <div class="mini-rail"><div class="mini-fill" style="width:55%;background:var(--amber)"></div></div>
+                <div class="mini-pct">55%</div>
+              </div>
+              <div class="risk-chip med">Med</div>
+            </div>
+
+            <div class="patient-row stable">
+              <div class="p-avatar" style="background:linear-gradient(135deg,#22d3a0,#0a6e6a);color:#080c12">AS</div>
+              <div class="p-info">
+                <div class="p-name">Arjun Sharma</div>
+                <div class="p-meta"><span>PTSD · 28y</span><span>On track · 10-day streak</span></div>
+              </div>
+              <div class="mini-progress">
+                <div class="mini-rail"><div class="mini-fill" style="width:88%;background:var(--green)"></div></div>
+                <div class="mini-pct">88%</div>
+              </div>
+              <div class="risk-chip low">Low</div>
+            </div>
+
+            <div class="patient-row stable">
+              <div class="p-avatar" style="background:linear-gradient(135deg,#ffb347,#c07a10);color:#080c12">PM</div>
+              <div class="p-info">
+                <div class="p-name">Priya Mehta</div>
+                <div class="p-meta"><span>OCD · 35y</span><span>Session completed today</span></div>
+              </div>
+              <div class="mini-progress">
+                <div class="mini-rail"><div class="mini-fill" style="width:79%;background:var(--amber)"></div></div>
+                <div class="mini-pct">79%</div>
+              </div>
+              <div class="risk-chip low">Low</div>
+            </div>
+
+            <div class="patient-row warning">
+              <div class="p-avatar" style="background:linear-gradient(135deg,#8b5cf6,#5b21b6);color:#fff">VM</div>
+              <div class="p-info">
+                <div class="p-name">Vikram Malhotra</div>
+                <div class="p-meta"><span>Bipolar II · 42y</span><span>Missed last session</span></div>
+              </div>
+              <div class="mini-progress">
+                <div class="mini-rail"><div class="mini-fill" style="width:44%;background:var(--coral)"></div></div>
+                <div class="mini-pct">44%</div>
+              </div>
+              <div class="risk-chip med">Med</div>
+            </div>
+
+          </div>
+
+          <!-- Alerts -->
+          <div class="alerts-panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+              <div class="table-title">Live Alerts</div>
+              <span style="background:var(--red-dim);color:#ff6b6b;font-size:0.72rem;font-weight:700;padding:4px 10px;border-radius:100px;border:1px solid rgba(239,68,68,0.2)">3 Active</span>
+            </div>
+
+            <div class="alert-item urgent">
+              <div class="alert-row">
+                <div class="alert-dot urgent"></div>
+                <div class="alert-name">Shresth Singh</div>
+                <div class="alert-time">45 min ago</div>
+              </div>
+              <div class="alert-msg">Crisis keywords detected in session transcript. Elevated PHQ-9 score observed. Immediate clinical review recommended.</div>
+              <span class="alert-badge crisis">Crisis Protocol</span>
+            </div>
+
+            <div class="alert-item moderate">
+              <div class="alert-row">
+                <div class="alert-dot moderate"></div>
+                <div class="alert-name">Aisha Tiwari</div>
+                <div class="alert-time">2h ago</div>
+              </div>
+              <div class="alert-msg">Consistent mood decline over 3 consecutive days. Sleep pattern disruption detected via wearable data.</div>
+              <span class="alert-badge mood">Mood Alert</span>
+            </div>
+
+            <div class="alert-item" style="border-left:3px solid var(--amber)">
+              <div class="alert-row">
+                <div class="alert-dot" style="background:var(--amber)"></div>
+                <div class="alert-name">Vikram Malhotra</div>
+                <div class="alert-time">Yesterday</div>
+              </div>
+              <div class="alert-msg">Missed scheduled therapy session. No response to automated check-in message. Follow-up required.</div>
+              <span class="alert-badge" style="background:var(--amber-dim);color:var(--amber);border:1px solid rgba(255,179,71,0.2)">Engagement Drop</span>
+            </div>
+
+            <div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;padding:14px">
+              <div style="font-size:0.75rem;font-weight:700;color:var(--text-3);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em">AI Insights</div>
+              <div style="font-size:0.8rem;color:var(--text-2);line-height:1.5">
+                <div style="margin-bottom:8px;padding:8px;background:var(--bg-card);border-radius:8px;border-left:2px solid var(--teal)">
+                  <span style="color:var(--teal);font-weight:600">Trend:</span> 3 patients showing improved consistency this week — highest since onboarding.
+                </div>
+                <div style="padding:8px;background:var(--bg-card);border-radius:8px;border-left:2px solid var(--amber)">
+                  <span style="color:var(--amber);font-weight:600">Note:</span> Lunar calendar correlation identified in 2 patients' cycle data.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       MOBILE VIEW
+  ══════════════════════════════════════════ -->
+  <div id="mobile-view" class="view">
+    <div class="mobile-showcase">
+
+      <!-- Patient Phone -->
+      <div class="phone-wrap">
+        <div class="phone-cap">Patient App</div>
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="phone-header">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div>
+                  <div class="phone-title">Hi, Shresth</div>
+                  <div class="phone-sub">Tuesday, Feb 10 · Good afternoon</div>
+                </div>
+                <div style="width:32px;height:32px;background:linear-gradient(135deg,var(--teal),#0a6e6a);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:#080c12">SS</div>
+              </div>
+            </div>
+            <div class="phone-body">
+
+              <div class="m-card" style="background:linear-gradient(135deg,rgba(13,217,200,0.1),rgba(13,217,200,0.04));border-color:rgba(13,217,200,0.2)">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="11" stroke="rgba(13,217,200,0.3)" stroke-width="2.5"/><circle cx="14" cy="14" r="11" fill="none" stroke="#0dd9c8" stroke-width="2.5" stroke-dasharray="51 20" stroke-dashoffset="15" stroke-linecap="round" style="transform-origin:center;transform:rotate(-90deg)"/></svg>
+                  <div>
+                    <div style="font-size:0.7rem;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Wellness Today</div>
+                    <div style="font-family:'Orbitron',sans-serif;font-size:1.3rem;font-weight:800;color:var(--teal)">75 <span style="font-size:0.8rem;color:var(--text-2)">/ 100</span></div>
+                  </div>
+                  <div style="margin-left:auto;text-align:right">
+                    <div style="font-size:0.65rem;color:var(--green)">↑ +8%</div>
+                    <div style="font-size:0.62rem;color:var(--text-3)">vs yesterday</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="m-card">
+                <div class="m-card-title">Your Progress</div>
+                <div class="m-stats">
+                  <div class="m-stat-item">
+                    <div class="m-stat-num" style="color:var(--green)">75%</div>
+                    <div class="m-stat-lbl">Wellness</div>
+                  </div>
+                  <div class="m-stat-item">
+                    <div class="m-stat-num" style="color:var(--teal)">12</div>
+                    <div class="m-stat-lbl">Day Streak</div>
+                  </div>
+                  <div class="m-stat-item">
+                    <div class="m-stat-num" style="color:var(--amber)">5/7</div>
+                    <div class="m-stat-lbl">Goals Met</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="m-quick-grid">
+                <div class="m-quick-item">
+                  <div class="m-quick-icon" style="background:var(--teal-dim)">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 10V4a2 2 0 012-2h8a2 2 0 012 2v6l-3 3H4a2 2 0 01-2-2z" stroke="#0dd9c8" stroke-width="1.3"/><path d="M6 6h4M6 9h2" stroke="#0dd9c8" stroke-width="1.3" stroke-linecap="round"/></svg>
+                  </div>
+                  <div class="m-quick-lbl">AI Chat</div>
+                </div>
+                <div class="m-quick-item">
+                  <div class="m-quick-icon" style="background:rgba(139,92,246,0.12)">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5" stroke="#8b5cf6" stroke-width="1.3"/><path d="M8 5v3M8 11h.01" stroke="#8b5cf6" stroke-width="1.3" stroke-linecap="round"/></svg>
+                  </div>
+                  <div class="m-quick-lbl">Mindful</div>
+                </div>
+                <div class="m-quick-item">
+                  <div class="m-quick-icon" style="background:var(--green-dim)">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 11l4-4 3 3 5-6" stroke="#22d3a0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                  <div class="m-quick-lbl">Analytics</div>
+                </div>
+                <div class="m-quick-item">
+                  <div class="m-quick-icon" style="background:var(--red-dim)">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2L2 13h12L8 2zm0 4v3M8 11h.01" stroke="#ef4444" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                  <div class="m-quick-lbl">Crisis</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clinician Phone -->
+      <div class="phone-wrap">
+        <div class="phone-cap">Clinician App</div>
+        <div class="phone" style="animation-delay:-2s">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="phone-header">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div>
+                  <div class="phone-title">Dr. Kashish</div>
+                  <div class="phone-sub">Clinical Dashboard</div>
+                </div>
+                <div style="width:32px;height:32px;background:linear-gradient(135deg,var(--coral),#c0394f);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;color:#fff">KT</div>
+              </div>
+            </div>
+            <div class="phone-body">
+
+              <div class="m-alert-card">
+                <div class="m-alert-icon">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2L2 17h16L10 2zm0 4v5M10 14h.01" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div>
+                  <div class="m-alert-text">3 Active Alerts</div>
+                  <div class="m-alert-sub">2 require immediate attention</div>
+                </div>
+              </div>
+
+              <div class="m-card">
+                <div class="m-card-title">Today's Overview</div>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:var(--bg-elevated);border-radius:8px">
+                    <div style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--text-2)">
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M1 6h12M5 3V1M9 3V1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                      Sessions
+                    </div>
+                    <span style="font-weight:700;font-size:0.85rem">5 scheduled</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:var(--bg-elevated);border-radius:8px">
+                    <div style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--text-2)">
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="5" cy="5" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M2 12c0-2 1.3-3.5 3-3.5s3 1.5 3 3.5M9 5a2 2 0 100 4M9.5 9c1.5.2 2.5 1.3 2.5 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                      Active Patients
+                    </div>
+                    <span style="font-weight:700;font-size:0.85rem">28 total</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:var(--bg-elevated);border-radius:8px">
+                    <div style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--text-2)">
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 10V4a1.5 1.5 0 011.5-1.5H11A1.5 1.5 0 0112.5 4v6l-2 2H3.5A1.5 1.5 0 012 10z" stroke="currentColor" stroke-width="1.3"/><path d="M5 5.5h4M5 8h2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                      Messages
+                    </div>
+                    <span style="font-weight:700;font-size:0.85rem">12 unread</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="m-card">
+                <div class="m-card-title">Priority Patients</div>
+                <div class="m-patient-item" style="border-left-color:var(--red)">
+                  <div class="m-p-av" style="background:linear-gradient(135deg,#ff6b8a,#c0394f);color:#fff">SS</div>
+                  <div>
+                    <div class="m-p-name">Shresth Singh</div>
+                    <div class="m-p-sub">Crisis alert 45m ago</div>
+                  </div>
+                  <div style="margin-left:auto"><span class="risk-chip high" style="font-size:0.65rem;padding:3px 9px">HIGH</span></div>
+                </div>
+                
+                  </div>
+                 
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── Tab switching ──
+  const viewBtns = document.querySelectorAll('.view-btn');
+  const views = document.querySelectorAll('.view');
+
+  viewBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.view;
+      viewBtns.forEach(b => b.classList.remove('active'));
+      views.forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`${target}-view`).classList.add('active');
+      // Animate progress bars on tab switch
+      animateProgressBars();
+    });
+  });
+
+  // ── Animate progress fills ──
+  function animateProgressBars() {
+    document.querySelectorAll('.progress-fill, .mini-fill, .mood-bar-fill').forEach(el => {
+      const target = el.style.width || el.style.height;
+      if (el.classList.contains('mood-bar-fill')) {
+        el.style.height = '0%';
+        requestAnimationFrame(() => {
+          el.style.transition = 'height 0.8s cubic-bezier(0.4,0,0.2,1)';
+          el.style.height = target;
+        });
+      } else {
+        el.style.width = '0%';
+        requestAnimationFrame(() => {
+          el.style.transition = 'width 1s cubic-bezier(0.4,0,0.2,1)';
+          el.style.width = target;
+        });
+      }
+    });
+  }
+
+  window.addEventListener('load', () => {
+    setTimeout(animateProgressBars, 300);
+  });
+
+  // ── Chat send ──
+  const sendBtn = document.querySelector('.send-btn');
+  const chatInput = document.querySelector('.chat-input');
+  const chatMessages = document.getElementById('chatMessages');
+
+  function sendMessage() {
+    const text = chatInput.value.trim();
+    if (!text) return;
+
+    const msg = document.createElement('div');
+    msg.className = 'message user';
+    msg.innerHTML = `
+      <div class="msg-avatar" style="background:linear-gradient(135deg,#ff6b8a,#c0394f);color:#fff;font-size:0.72rem;font-weight:700;">RJ</div>
+      <div class="msg-body">
+        <div class="msg-bubble">${text}</div>
+        <div class="msg-time" style="text-align:right">Just now</div>
+      </div>`;
+    chatMessages.appendChild(msg);
+    chatInput.value = '';
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  sendBtn?.addEventListener('click', sendMessage);
+  chatInput?.addEventListener('keypress', e => { if (e.key === 'Enter') sendMessage(); });
+
+  // ── Filter tabs ──
+  document.querySelectorAll('.ftab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      tab.closest('.filter-tabs').querySelectorAll('.ftab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+
+  // ── Theme toggle ──
+  const themeToggle = document.querySelector('.theme-toggle');
+  themeToggle?.addEventListener('click', () => {
+    document.body.classList.toggle('light-mode');
+  });
+
+  // ── Stagger entrance animations on scroll ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.stat-card, .insight-card, .patient-row, .alert-item').forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(16px)';
+    el.style.transition = `opacity 0.5s ease ${i * 0.06}s, transform 0.5s ease ${i * 0.06}s`;
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
